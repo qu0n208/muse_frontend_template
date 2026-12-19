@@ -8,7 +8,7 @@ React + TypeScript + Vite の基礎的なフロントエンドアプリケーシ
 
 1. GitHubで **Use this template → Create a new repository** を選び、**Include all branches** にチェックして作成します（`main` と `develop` の両方を引き継ぐため）
 2. コピー後に置き換えるもの: リポジトリ名・`package.json` の `name`、READMEのタイトルと説明、LICENSEの著作権者、`.github/CODEOWNERS`、Issueフォームの例示
-3. コピー元バージョンを実アプリのREADMEに記録します（例: `based on muse_frontend_template v0.2.0`）
+3. コピー元バージョンを実アプリのREADMEに記録します（例: `based on muse_frontend_template v0.3.0`）
 4. 実アプリ側でも、ブランチ保護ルールセット、Actions権限、Dependabot、Dependency graph等のリポジトリ設定を同じ内容で適用します（設定はコピーされません）
 
 ### テンプレート更新の伝播方針
@@ -52,9 +52,11 @@ npm run dev
 ```
 src/
   components/  再利用可能なUIコンポーネント（ui/ は基本部品）
+  features/    機能単位のスキーマ・APIフック・認証等
   pages/       画面単位のコンポーネント
   hooks/       カスタムフック
   lib/         ユーティリティ・APIクライアント等
+  mocks/       MSWモック（テスト用）
   assets/      画像等の静的アセット
   styles/      共通スタイル
   App.tsx      ルートコンポーネント
@@ -110,7 +112,7 @@ React Router を使います。ルート定義は `src/router.tsx`、共通レ�
 ## 認証
 
 - 認証状態は `src/features/auth/auth.tsx` の `AuthProvider` / `useAuth` で持ち、保護したいルートは `RequireAuth` で囲みます（サンプル: `/items/new`）。未認証時は `/login` へリダイレクトし、ログイン後に元の画面へ戻ります
-- 現状はモック実装です。実際の方式（OIDC、セッションCookie等）はアプリごとに決め、`signIn` / `signOut` と初期ユーザー取得を実プロバイダーに置き換えます。インターフェースは維持してください
+- 現状はモック実装で、本番ビルドではモックのサインインは無効化されます（置き換え忘れ防止）。実際の方式（OIDC、セッションCookie等）はアプリごとに決め、`signIn` / `signOut` と初期ユーザー取得を実プロバイダーに置き換えます。インターフェースは維持してください
 - クライアント側のガードは表示制御にすぎません。認可は必ずAPI側で強制してください
 
 ## グラフ表示
@@ -128,13 +130,21 @@ React Router を使います。ルート定義は `src/router.tsx`、共通レ�
 - **フォーマット**: 日付・数値は `src/lib/format.ts`（Intl、ja-JP）に集約します
 - **テーブル**: 基本部品は `src/components/ui/table.tsx`。ソート・選択等のロジックはアプリ側で追加します
 
+## 言語方針
+
+UI文言は英語（`index.html` の `lang="en"`）、ドキュメントは日本語、日付・数値フォーマットは `src/lib/format.ts` で ja-JP に集約しています。実アプリでは利用者に合わせて `lang`・文言・ロケールを揃えてください。
+
+## サンプルの削除
+
+参照実装サンプルを消す場合は `src/pages/items/`、`src/features/items/`、`src/mocks/handlers.ts` の items ハンドラ、`src/router.tsx` とナビゲーションの items 項目、関連テストを削除してください。未使用ファイル（`src/App.css`、`src/assets/react.svg`、`src/assets/vite.svg`、`public/icons.svg`）もあわせて削除できます。
+
 ## デザイン
 
 Tailwind CSS v4（`@tailwindcss/vite`）＋ shadcn/ui 型の構成です。
 
 - デザイントークンは `src/index.css` のCSS変数（OKLCH）で定義し、`@theme inline` でTailwindに接続します。テーマ変更はここだけを直します
-- 基本UI部品は依存ライブラリではなく `src/components/ui/` にソースとして所有します（Button / Input / Card / Label）。部品を増やすときは shadcn/ui の部品を取り込むか、同じ形式で追加します。設定は `components.json`
-- ダークモードは `html` 要素への `.dark` クラス付与で切り替えます
+- 基本UI部品は依存ライブラリではなく `src/components/ui/` にソースとして所有します（Button / Input / Card / Label / Table）。部品を増やすときは shadcn/ui の部品を取り込むか、同じ形式で追加します。設定は `components.json`
+- ダークモードは `html` 要素への `.dark` クラス付与で切り替えます。選択は `localStorage` に保存し、未保存時はOS設定（`prefers-color-scheme`）に追随します
 - アイコンは lucide-react、importエイリアスは `@/`（`src/`）です
 - クラス名の結合は `@/lib/utils` の `cn()` を使います
 
@@ -184,7 +194,7 @@ HSTSは本番のHTTPS配信でのみ付与してください。`VITE_` プレフ
 ### 依存関係とCI
 
 - Dependabot が npm・Docker（開発コンテナー）・GitHub Actions を毎週確認します。通常更新には7日（Dockerは3日）のクールダウンがあり、セキュリティ更新は遅延しません
-- CI（`.github/workflows/ci.yml`）で `npm audit --audit-level=high`、Lint、ビルドを実行し、PRでは依存関係レビューを行います。週次実行で、変更がなくても新規脆弱性を検出します
+- CI（`.github/workflows/ci.yml`）で `npm audit --audit-level=high`、Lint、テスト、ビルドを実行し、PRでは依存関係レビューを行います。週次実行で、変更がなくても新規脆弱性を検出します
 - CodeQL（`.github/workflows/codeql.yml`）で静的解析を行います
 - GitHub Actions はコミットSHAで固定し、トークン権限は最小化しています。キャッシュは使っていません
 

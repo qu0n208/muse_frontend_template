@@ -18,6 +18,9 @@
     `status: needs-decision`
   - 領域: `area: app` / `area: devcontainer` / `area: ci` / `area: deps` /
     `area: docs`
+  - 起源: `source: review`（レビュー指摘由来）。将来 `source: report`
+    （情報レポート由来）/ `source: daily-review`（日次レビュー由来）等を
+    追加する。起源が通常の手動起票の場合は付けなくてよい
 - 進捗はGitHub Projectsボードで Backlog → Ready → In progress → In review →
   Done の順に管理します
 - マイルストーンは日付ではなくリリース単位（例: `v1.0`）で切ります
