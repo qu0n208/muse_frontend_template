@@ -21,7 +21,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const value: AuthState = {
     user,
-    signIn: (name) => setUser({ id: 'mock-user', name }),
+    signIn: (name) => {
+      if (import.meta.env.PROD) {
+        // Guard against shipping the mock: in production builds the mock
+        // sign-in is disabled until replaced with a real provider.
+        console.error('Mock authentication is disabled in production builds. Replace it with a real provider.')
+        return
+      }
+      setUser({ id: 'mock-user', name })
+    },
     signOut: () => setUser(null),
   }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
@@ -39,7 +47,7 @@ export function RequireAuth() {
   const { user } = useAuth()
   const location = useLocation()
   if (!user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
   }
   return <Outlet />
 }
