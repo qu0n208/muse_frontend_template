@@ -25,12 +25,16 @@ npm run dev
 - `npm run build` — 型チェック＋本番ビルド
 - `npm run lint` — Lint（oxlint）
 - `npm run preview` — ビルド結果のプレビュー（127.0.0.1:4173 のみ）
+- `npm test` — テスト実行（Vitest）。開発中は `npm run test:watch`
+- `npm run test:coverage` — カバレッジ付きテスト実行（閾値は当面50%）
+
+テストは Testing Library + user-event でユーザー操作に近い形で書き、`src/test/setup.ts` で jest-dom マッチャーと自動クリーンアップを有効化しています。
 
 ## ディレクトリ構成
 
 ```
 src/
-  components/  再利用可能なUIコンポーネント
+  components/  再利用可能なUIコンポーネント（ui/ は基本部品）
   pages/       画面単位のコンポーネント
   hooks/       カスタムフック
   lib/         ユーティリティ・APIクライアント等
@@ -39,6 +43,28 @@ src/
   App.tsx      ルートコンポーネント
   main.tsx     エントリーポイント
 ```
+
+## ルーティング
+
+React Router を使います。ルート定義は `src/router.tsx`、共通レイアウト（ヘッダー・フッター・ダークモード切替）は `src/components/layout.tsx`、画面は `src/pages/` に置きます。
+
+ページを足す手順は次のとおりです。
+
+1. `src/pages/` に画面コンポーネントを作る（default export）
+2. `src/router.tsx` に `lazy()` で読み込むルートを追加する（ルート単位でコード分割されます）
+3. 必要なら `src/components/layout.tsx` のナビゲーションに追加する
+
+未知のパスは `src/pages/not-found.tsx`（404）を表示します。
+
+## デザイン
+
+Tailwind CSS v4（`@tailwindcss/vite`）＋ shadcn/ui 型の構成です。
+
+- デザイントークンは `src/index.css` のCSS変数（OKLCH）で定義し、`@theme inline` でTailwindに接続します。テーマ変更はここだけを直します
+- 基本UI部品は依存ライブラリではなく `src/components/ui/` にソースとして所有します（Button / Input / Card / Label）。部品を増やすときは shadcn/ui の部品を取り込むか、同じ形式で追加します。設定は `components.json`
+- ダークモードは `html` 要素への `.dark` クラス付与で切り替えます
+- アイコンは lucide-react、importエイリアスは `@/`（`src/`）です
+- クラス名の結合は `@/lib/utils` の `cn()` を使います
 
 ## 開発コンテナー
 
