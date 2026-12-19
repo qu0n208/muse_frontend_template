@@ -31,7 +31,7 @@ npm run dev
 
 ```
 src/
-  components/  再利用可能なUIコンポーネント
+  components/  再利用可能なUIコンポーネント（ui/ は基本部品）
   pages/       画面単位のコンポーネント
   hooks/       カスタムフック
   lib/         ユーティリティ・APIクライアント等
@@ -40,6 +40,16 @@ src/
   App.tsx      ルートコンポーネント
   main.tsx     エントリーポイント
 ```
+
+## デザイン
+
+Tailwind CSS v4（`@tailwindcss/vite`）＋ shadcn/ui 型の構成です。
+
+- デザイントークンは `src/index.css` のCSS変数（OKLCH）で定義し、`@theme inline` でTailwindに接続します。テーマ変更はここだけを直します
+- 基本UI部品は依存ライブラリではなく `src/components/ui/` にソースとして所有します（Button / Input / Card / Label）。部品を増やすときは shadcn/ui の部品を取り込むか、同じ形式で追加します。設定は `components.json`
+- ダークモードは `html` 要素への `.dark` クラス付与で切り替えます
+- アイコンは lucide-react、importエイリアスは `@/`（`src/`）です
+- クラス名の結合は `@/lib/utils` の `cn()` を使います
 
 ## 開発コンテナー
 
