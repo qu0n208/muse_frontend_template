@@ -2,9 +2,26 @@
 
 React + TypeScript + Vite の基礎的なフロントエンドアプリケーションの土台です。
 
+## テンプレートとしての使い方
+
+このリポジトリは Template repository として、実アプリの基点に使います。
+
+1. GitHubで **Use this template → Create a new repository** を選び、**Include all branches** にチェックして作成します（`main` と `develop` の両方を引き継ぐため）
+2. コピー後に置き換えるもの: リポジトリ名・`package.json` の `name`、READMEのタイトルと説明、LICENSEの著作権者、`.github/CODEOWNERS`、Issueフォームの例示
+3. コピー元バージョンを実アプリのREADMEに記録します（例: `based on muse_frontend_template v0.3.0`）
+4. 実アプリ側でも、ブランチ保護ルールセット、Actions権限、Dependabot、Dependency graph等のリポジトリ設定を同じ内容で適用します（設定はコピーされません）
+
+### テンプレート更新の伝播方針
+
+GitHubのテンプレート生成は履歴が切り離されるため、テンプレート側の更新は自動では伝播しません。次の運用で伝播させます。
+
+- **依存・セキュリティ更新は実アプリ側で自律的に**: Dependabot設定とセキュリティ設定をテンプレートと揃え、各アプリで直接PRを受けます
+- **基盤の変更は同期PRで**: テンプレートのリリースを契機に、設定・CI・セキュリティ・ドキュメント等の基盤ファイルの差分を実アプリへ同期PRとして取り込みます。アプリ固有コードには触れません
+- 共通UI部品の切り出し（共通パッケージ化）は、実アプリが2つ以上になって重複が実害になった時点で再検討します
+
 ## セットアップ
 
-Node.js 24.24.0（`.nvmrc`）と npm 11.10 以上が必要です。セキュリティ修正済みの
+Node.js 26.15.1（`.nvmrc`）と npm 11.10 以上が必要です。セキュリティ修正済みの
 バージョン以外では `engine-strict` によりインストールが失敗します。
 
 ```bash
@@ -35,9 +52,11 @@ npm run dev
 ```
 src/
   components/  再利用可能なUIコンポーネント（ui/ は基本部品）
+  features/    機能単位のスキーマ・APIフック・認証等
   pages/       画面単位のコンポーネント
   hooks/       カスタムフック
   lib/         ユーティリティ・APIクライアント等
+  mocks/       MSWモック（テスト用）
   assets/      画像等の静的アセット
   styles/      共通スタイル
   App.tsx      ルートコンポーネント
@@ -56,13 +75,76 @@ React Router を使います。ルート定義は `src/router.tsx`、共通レ�
 
 未知のパスは `src/pages/not-found.tsx`（404）を表示します。
 
+## データ取得
+
+- サーバー状態は TanStack Query（`src/lib/query-client.ts`、`QueryClientProvider` は `src/App.tsx`）で管理します
+- API呼び出しは `src/lib/api.ts` の `apiFetch(path, schema)` を使い、レスポンスを Zod スキーマで検証します。接続先は環境変数 `VITE_API_BASE_URL`（既定 `/api`）で切り替えます
+- 機能ごとのスキーマとクエリフックは `src/features/<feature>/`（`schema.ts` / `api.ts`）に置きます。サンプルは `src/features/items/`
+- ローディング／エラー／空状態の表示は `src/components/query-state.tsx` の `QueryState` で統一します
+- テストでは MSW（`src/mocks/handlers.ts`、`src/mocks/server.ts`）でAPIをモックします。テストごとの差し替えは `server.use(...)` で行います
+
+## 一覧（検索・絞り込み・並び替え・ページング）
+
+- 一覧の状態（キーワード `q`、並び順 `sort`、ページ `page` / `pageSize`）は URL クエリパラメータと同期します（`src/hooks/use-list-params.ts` の `useListParams`）。表示を共有・リロードでき、条件変更時はページを1に戻します
+- APIは `{ items, total, page, pageSize }` 形式で返し、絞り込み・並び替え・ページングはサーバー側で行う前提です。モック（MSW）も同じ条件に対応しています
+- 機能固有の絞り込み条件は、同じ方式でクエリパラメータに追加します
+- サンプル: `/items`（検索・並び替え・ページング付き一覧）
+
+## フォーム
+
+- フォームは React Hook Form + Zod（`@hookform/resolvers` の `zodResolver`）で検証します。入力スキーマは機能フォルダの `schema.ts` に置き、APIレスポンスのスキーマと分けて定義します
+- ラベル・入力・検証エラーメッセージは `src/components/form-field.tsx` の `FormField` で組み立て、`aria-invalid` / `aria-describedby` を付けます
+- 送信は TanStack Query の mutation（例: `useCreateItem`）で行い、成功時に一覧クエリを無効化します。送信中はボタンを無効化し、失敗時はエラーメッセージを表示します
+- サンプル: `src/features/items/item-form.tsx`
+
+## 参照実装（縦切りサンプル）
+
+一覧 → 詳細 → フォームの一連の流れを `items` サンプルで用意しています。新しい画面はこの手順で追加します。
+
+1. `src/features/<feature>/schema.ts` にレスポンス／入力の Zod スキーマを定義する
+2. `src/features/<feature>/api.ts` にクエリ／mutationフックを書く
+3. `src/pages/<feature>/` にページコンポーネントを作り、`QueryState` でローディング／エラー／空状態を表示する
+4. `src/router.tsx` に lazy ルートを追加し、必要なら `src/components/layout.tsx` のナビゲーションに追加する
+5. `src/mocks/handlers.ts` にモックAPIを追加し、テストを書く
+
+サンプル画面: `/items`（一覧）、`/items/:id`（詳細）、`/items/new`（作成フォーム）
+
+## 認証
+
+- 認証状態は `src/features/auth/auth.tsx` の `AuthProvider` / `useAuth` で持ち、保護したいルートは `RequireAuth` で囲みます（サンプル: `/items/new`）。未認証時は `/login` へリダイレクトし、ログイン後に元の画面へ戻ります
+- 現状はモック実装で、本番ビルドではモックのサインインは無効化されます（置き換え忘れ防止）。実際の方式（OIDC、セッションCookie等）はアプリごとに決め、`signIn` / `signOut` と初期ユーザー取得を実プロバイダーに置き換えます。インターフェースは維持してください
+- クライアント側のガードは表示制御にすぎません。認可は必ずAPI側で強制してください
+
+## グラフ表示
+
+- 棒グラフは依存なしの自前SVG部品 `src/components/bar-chart.tsx`（`BarChart`）を使います。テンプレート段階ではバンドル・保守コストを避け、アクセシビリティを自前で担保する判断です
+- 同じデータを表形式（視覚的には非表示）でも描画し、スクリーンリーダーで正確な値が読めます
+- インタラクティブなグラフや複数系列が必要になった時点で、グラフライブラリ（Recharts等）の導入を再検討します
+- サンプル: ホーム画面の「Chart pattern」カード
+
+## 共通基盤
+
+- **ErrorBoundary**: `src/components/error-boundary.tsx`。描画時例外のフォールバック表示。エラートラッキング導入時はここで送信します
+- **環境変数**: `src/lib/env.ts` で Zod 検証します。`.env.example` を `.env.local` にコピーして使います。`VITE_` 変数は公開されるため秘密情報を入れないでください
+- **トースト**: `src/components/toast.tsx` の `useToast().toast(message)` で通知します。高度な挙動が必要になったらライブラリ（sonner等）へ置き換えます
+- **フォーマット**: 日付・数値は `src/lib/format.ts`（Intl、ja-JP）に集約します
+- **テーブル**: 基本部品は `src/components/ui/table.tsx`。ソート・選択等のロジックはアプリ側で追加します
+
+## 言語方針
+
+UI文言は英語（`index.html` の `lang="en"`）、ドキュメントは日本語、日付・数値フォーマットは `src/lib/format.ts` で ja-JP に集約しています。実アプリでは利用者に合わせて `lang`・文言・ロケールを揃えてください。
+
+## サンプルの削除
+
+参照実装サンプルを消す場合は `src/pages/items/`、`src/features/items/`、`src/mocks/handlers.ts` の items ハンドラ、`src/router.tsx` とナビゲーションの items 項目、関連テストを削除してください。未使用ファイル（`src/App.css`、`src/assets/react.svg`、`src/assets/vite.svg`、`public/icons.svg`）もあわせて削除できます。
+
 ## デザイン
 
 Tailwind CSS v4（`@tailwindcss/vite`）＋ shadcn/ui 型の構成です。
 
 - デザイントークンは `src/index.css` のCSS変数（OKLCH）で定義し、`@theme inline` でTailwindに接続します。テーマ変更はここだけを直します
-- 基本UI部品は依存ライブラリではなく `src/components/ui/` にソースとして所有します（Button / Input / Card / Label）。部品を増やすときは shadcn/ui の部品を取り込むか、同じ形式で追加します。設定は `components.json`
-- ダークモードは `html` 要素への `.dark` クラス付与で切り替えます
+- 基本UI部品は依存ライブラリではなく `src/components/ui/` にソースとして所有します（Button / Input / Card / Label / Table）。部品を増やすときは shadcn/ui の部品を取り込むか、同じ形式で追加します。設定は `components.json`
+- ダークモードは `html` 要素への `.dark` クラス付与で切り替えます。選択は `localStorage` に保存し、未保存時はOS設定（`prefers-color-scheme`）に追随します
 - アイコンは lucide-react、importエイリアスは `@/`（`src/`）です
 - クラス名の結合は `@/lib/utils` の `cn()` を使います
 
@@ -70,7 +152,7 @@ Tailwind CSS v4（`@tailwindcss/vite`）＋ shadcn/ui 型の構成です。
 
 VS Code の Dev Containers 拡張で「Reopen in Container」を選ぶと、`.devcontainer/` の定義でコンテナーが起動します。
 
-- ベースイメージは Node.js 24.24.0 をダイジェスト固定し、ビルド時に Debian のセキュリティ更新を適用します
+- ベースイメージは Node.js 26.15.1 をダイジェスト固定し、ビルド時に Debian のセキュリティ更新を適用します
 - マウントされるのはこの作業ディレクトリのみです。DockerソケットやSSH鍵、クラウド認証情報はマウントしないでください（コンテナー内のコードから読めてしまいます）
 - コンテナー内は非rootユーザー（node）で、Linux capability は全て削除され、権限昇格も禁止されています
 - 依存関係は `npm ci --ignore-scripts` でロックファイルどおりにインストールされます
@@ -112,7 +194,7 @@ HSTSは本番のHTTPS配信でのみ付与してください。`VITE_` プレフ
 ### 依存関係とCI
 
 - Dependabot が npm・Docker（開発コンテナー）・GitHub Actions を毎週確認します。通常更新には7日（Dockerは3日）のクールダウンがあり、セキュリティ更新は遅延しません
-- CI（`.github/workflows/ci.yml`）で `npm audit --audit-level=high`、Lint、ビルドを実行し、PRでは依存関係レビューを行います。週次実行で、変更がなくても新規脆弱性を検出します
+- CI（`.github/workflows/ci.yml`）で `npm audit --audit-level=high`、Lint、テスト、ビルドを実行し、PRでは依存関係レビューを行います。週次実行で、変更がなくても新規脆弱性を検出します
 - CodeQL（`.github/workflows/codeql.yml`）で静的解析を行います
 - GitHub Actions はコミットSHAで固定し、トークン権限は最小化しています。キャッシュは使っていません
 
