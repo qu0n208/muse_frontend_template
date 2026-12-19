@@ -1,0 +1,20 @@
+{
+  "name": "frontend-app-template",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "workspaceFolder": "/workspaces/frontend-app-template",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/frontend-app-template,type=bind,consistency=cached",
+  "remoteUser": "node",
+  "containerUser": "node",
+  "forwardPorts": [5173],
+  "postCreateCommand": "npm ci || npm install",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ]
+    }
+  }
+}
