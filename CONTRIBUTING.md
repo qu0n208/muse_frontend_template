@@ -1,5 +1,29 @@
 # Contributing
 
+## Issue運用
+
+改善事項はIssueで管理します。Issueは「何ができたら閉じるか」が言える単位で
+起票し、大きな改善は親IssueとサブIssueに分割します。
+
+- 起票はIssueフォーム（バグ報告 / 改善提案 / 作業タスク）を使います
+- 脆弱性の報告は公開Issueに書かず、[SECURITY.md](SECURITY.md) の手順を使います
+- DependabotアラートはIssue化しません。計画的な作業（メジャーバージョン移行など）
+  だけIssueにします
+- ラベルは軸ごとに1つだけ付けます
+  - 種別: `type: bug` / `type: enhancement` / `type: chore` / `type: docs` /
+    `type: security`
+  - 優先度: `priority: P0`（即対応）/ `priority: P1`（次にやる）/
+    `priority: P2`（いずれ）
+  - 状態: `status: needs-triage` / `status: ready` / `status: blocked` /
+    `status: needs-decision`
+  - 領域: `area: app` / `area: devcontainer` / `area: ci` / `area: deps` /
+    `area: docs`
+- 進捗はGitHub Projectsボードで Backlog → Ready → In progress → In review →
+  Done の順に管理します
+- マイルストーンは日付ではなくリリース単位（例: `v1.0`）で切ります
+- 週1回のトリアージで新規Issueに種別・優先度・状態を付け、やる・保留・
+  見送るを決めます
+
 ## ブランチ運用
 
 ```
@@ -9,7 +33,10 @@ main ← develop ← feature/xxx
 - `main`: リリース可能な状態を保つ本番ブランチ。直接コミット・直接プッシュは禁止
 - `develop`: 開発の統合ブランチ。`feature/xxx` からのPRで取り込む。直接プッシュは禁止
 - `feature/xxx`: 個別の実装用ブランチ。`develop` から切り、完了したら `develop` へPRを出す
-  - `xxx` は実装内容が分かる短い名前（例: `feature/login-form`, `feature/fix-header-layout`）
+  - Issueに対応する場合は `feature/<Issue番号>-<内容>` とします
+    （例: `feature/3-issue-management`）
+  - Issueがない場合は `xxx` に実装内容が分かる短い名前を使います
+    （例: `feature/login-form`）
   - 修正系は `fix/xxx`、依存関係更新は Dependabot が自動で作成する
 - `develop` から `main` への反映は、リリース時に `develop` → `main` のPRで行う
 - 緊急修正（hotfix）は `main` から `fix/xxx` を切り、`main` と `develop` の両方へ反映する
@@ -19,9 +46,10 @@ main ← develop ← feature/xxx
 
 ## 開発の流れ
 
-1. `develop` から `feature/xxx` を切る
+1. Issueを確認し、`develop` から `feature/<Issue番号>-<内容>` を切る
 2. 実装し、ローカルで `npm run lint` と `npm run build` を通す
-3. `develop` 向けにPRを出す（PRテンプレートの項目を埋める）
+3. `develop` 向けにPRを出す（PRテンプレートの項目を埋め、本文に
+   `Closes #<Issue番号>` と書いてIssueと連携する）
 4. CI（audit / Lint / ビルド / 依存関係レビュー）と CodeQL が通ったらマージする
 5. マージ後は `feature/xxx` ブランチを削除する
 
