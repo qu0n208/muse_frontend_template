@@ -26,6 +26,9 @@ npm run dev
 - `npm run lint` — Lint（oxlint）
 - `npm run preview` — ビルド結果のプレビュー（127.0.0.1:4173 のみ）
 - `npm test` — テスト実行（Vitest）。開発中は `npm run test:watch`
+- `npm run test:coverage` — カバレッジ付きテスト実行（閾値は当面50%）
+
+テストは Testing Library + user-event でユーザー操作に近い形で書き、`src/test/setup.ts` で jest-dom マッチャーと自動クリーンアップを有効化しています。
 
 ## ディレクトリ構成
 
