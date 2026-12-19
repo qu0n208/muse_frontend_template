@@ -1,8 +1,8 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { apiFetch } from '@/lib/api'
 
-import { itemListSchema, itemSchema } from './schema'
+import { itemListSchema, itemSchema, type ItemInput } from './schema'
 
 export const itemKeys = {
   all: ['items'] as const,
@@ -21,5 +21,19 @@ export function useItem(id: string) {
   return useQuery({
     queryKey: itemKeys.detail(id),
     queryFn: () => apiFetch(`/items/${id}`, itemSchema),
+  })
+}
+
+export function useCreateItem() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: ItemInput) =>
+      apiFetch('/items', itemSchema, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: itemKeys.all })
+    },
   })
 }
