@@ -9,7 +9,8 @@ React + TypeScript + Vite の基礎的なフロントエンドアプリケーシ
 1. GitHubで **Use this template → Create a new repository** を選び、**Include all branches** にチェックして作成します（`main` と `develop` の両方を引き継ぐため）
 2. コピー後に置き換えるもの: リポジトリ名・`package.json` の `name`、READMEのタイトルと説明、LICENSEの著作権者、`.github/CODEOWNERS`、Issueフォームの例示
 3. コピー元バージョンを実アプリのREADMEに記録します（例: `based on muse_frontend_template v0.3.0`）
-4. 実アプリ側でも、ブランチ保護ルールセット、Actions権限、Dependabot、Dependency graph等のリポジトリ設定を同じ内容で適用します（設定はコピーされません）
+4. 実アプリ側でも、ブランチ保護ルールセット（CIのsecretlintチェックを含む必須チェック）、Actions権限、Dependabot、Dependency graph等のリポジトリ設定を同じ内容で適用します（設定はコピーされません）
+5. ローカルで `git config core.hooksPath .githooks` を1回実行し、pre-pushの秘密情報スキャンを有効化します
 
 ### テンプレート更新の伝播方針
 
@@ -26,8 +27,16 @@ Node.js 26.15.1（`.nvmrc`）と npm 11.10 以上が必要です。セキュリ�
 
 ```bash
 npm ci --ignore-scripts
+git config core.hooksPath .githooks
 npm run dev
 ```
+
+`git config core.hooksPath .githooks` はクローン後に1回だけ必要です。
+これによりpush前にsecretlintが秘密情報をスキャンします（pre-pushフック）。
+secretlintが見つからない場合はpush自体を中止します（fail-closed）。
+検出値は既定でマスクされます。`--no-maskSecrets` や、検出時でも終了コード0になる
+`--output` は使わないでください。誤検知の場合はルール全体を無効化せず、
+`.secretlintignore` や `allows` に理由付きで個別に許可してください。
 
 `npm install` ではなく `npm ci` を使うことで、ロックファイルどおりの
 バージョンだけが入ります。依存パッケージのインストールスクリプトは
@@ -44,6 +53,7 @@ npm run dev
 - `npm run preview` — ビルド結果のプレビュー（127.0.0.1:4173 のみ）
 - `npm test` — テスト実行（Vitest）。開発中は `npm run test:watch`
 - `npm run test:coverage` — カバレッジ付きテスト実行（閾値は当面50%）
+- `npm run secretlint` — 秘密情報スキャン（pre-pushとCIでも実行）
 
 テストは Testing Library + user-event でユーザー操作に近い形で書き、`src/test/setup.ts` で jest-dom マッチャーと自動クリーンアップを有効化しています。
 
