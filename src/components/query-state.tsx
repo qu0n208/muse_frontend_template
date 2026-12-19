@@ -31,7 +31,15 @@ export function QueryState<T>({
   if (query.isError) {
     return (
       <div role="alert" className="flex flex-col items-start gap-2">
-        <p className="text-destructive">Failed to load data.</p>
+        {(() => {
+          const status = (query.error as { status?: number } | null)?.status
+          const message =
+            status === 404 ? 'Not found.' :
+            status === 401 ? 'Sign-in required.' :
+            status === 403 ? 'You do not have access to this data.' :
+            'Failed to load data.'
+          return <p className="text-destructive">{message}</p>
+        })()}
         <Button type="button" variant="outline" onClick={() => query.refetch()}>
           Retry
         </Button>

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
+import { ToastProvider } from '@/components/toast'
 import { createQueryClient } from '@/lib/query-client'
 
 import { ItemForm } from './item-form'
@@ -11,7 +12,7 @@ import { ItemForm } from './item-form'
 function wrapper({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={createQueryClient()}>
-      {children}
+      <ToastProvider>{children}</ToastProvider>
     </QueryClientProvider>
   )
 }
