@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { BarChart } from '@/components/bar-chart'
 import { Label } from '@/components/ui/label'
 
 function HomePage() {
@@ -45,6 +46,20 @@ function HomePage() {
             Count is {count}
           </Button>
         </CardFooter>
+      </Card>
+
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle>Chart pattern</CardTitle>
+          <CardDescription>Dependency-free SVG chart with a data table for screen readers.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <BarChart title="Items by category" data={[
+            { label: 'Category A', value: 12 },
+            { label: 'Category B', value: 7 },
+            { label: 'Category C', value: 4 },
+          ]} />
+        </CardContent>
       </Card>
     </div>
   )
