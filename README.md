@@ -96,4 +96,15 @@ HSTSは本番のHTTPS配信でのみ付与してください。`VITE_` プレフ
 
 - Settings → Code security: Dependabot alerts / security updates、Secret scanning と Push protection、Private vulnerability reporting
 - Settings → Actions → General: Workflow permissions を read-only にする
-- Settings → Branches: `main` にブランチ保護（PR必須、CI・CodeQLのステータスチェック必須、force push禁止）
+- Settings → Rules → Rulesets: `main` と `develop` にブランチ保護（PR必須、CI・CodeQLのステータスチェック必須、force push禁止、削除禁止）
+
+## ブランチ運用
+
+`main` ← `develop` ← `feature/xxx` の流れで開発します。`main` と
+`develop` への直接プッシュは禁止し、変更はPR経由で取り込みます。
+詳細は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
+
+## ライセンス
+
+[MIT License](LICENSE) です。create-vite テンプレート由来のファイル、
+依存関係、React/Vite の名称・ロゴに関する注意書きも LICENSE に記載しています。
