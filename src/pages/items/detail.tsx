@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router'
 
 import { QueryState } from '@/components/query-state'
 import { useItem } from '@/features/items/api'
+import { formatDateTime } from '@/lib/format'
 
 function ItemDetailPage() {
   const { id = '' } = useParams()
@@ -17,7 +18,7 @@ function ItemDetailPage() {
             <h1 className="text-3xl font-semibold tracking-tight">{item.title}</h1>
             <p className="text-muted-foreground">{item.description}</p>
             <p className="text-sm text-muted-foreground">
-              Created: {new Date(item.createdAt).toLocaleString()}
+              Created: {formatDateTime(item.createdAt)}
             </p>
           </article>
         )}

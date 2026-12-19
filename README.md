@@ -120,6 +120,14 @@ React Router を使います。ルート定義は `src/router.tsx`、共通レ�
 - インタラクティブなグラフや複数系列が必要になった時点で、グラフライブラリ（Recharts等）の導入を再検討します
 - サンプル: ホーム画面の「Chart pattern」カード
 
+## 共通基盤
+
+- **ErrorBoundary**: `src/components/error-boundary.tsx`。描画時例外のフォールバック表示。エラートラッキング導入時はここで送信します
+- **環境変数**: `src/lib/env.ts` で Zod 検証します。`.env.example` を `.env.local` にコピーして使います。`VITE_` 変数は公開されるため秘密情報を入れないでください
+- **トースト**: `src/components/toast.tsx` の `useToast().toast(message)` で通知します。高度な挙動が必要になったらライブラリ（sonner等）へ置き換えます
+- **フォーマット**: 日付・数値は `src/lib/format.ts`（Intl、ja-JP）に集約します
+- **テーブル**: 基本部品は `src/components/ui/table.tsx`。ソート・選択等のロジックはアプリ側で追加します
+
 ## デザイン
 
 Tailwind CSS v4（`@tailwindcss/vite`）＋ shadcn/ui 型の構成です。
