@@ -47,7 +47,7 @@ main ← develop ← feature/xxx
 ## 開発の流れ
 
 1. Issueを確認し、`develop` から `feature/<Issue番号>-<内容>` を切る
-2. 実装し、ローカルで `npm run lint` と `npm run build` を通す
+2. 実装し、ローカルで `npm test`、`npm run lint`、`npm run build` を通す
 3. `develop` 向けにPRを出す（PRテンプレートの項目を埋め、本文に
    `Closes #<Issue番号>` と書いてIssueと連携する）
 4. CI（audit / Lint / ビルド / 依存関係レビュー）と CodeQL が通ったらマージする
