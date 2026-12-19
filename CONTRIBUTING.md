@@ -53,6 +53,29 @@ main ← develop ← feature/xxx
 4. CI（audit / Lint / ビルド / 依存関係レビュー）と CodeQL が通ったらマージする
 5. マージ後は `feature/xxx` ブランチを削除する
 
+## リリース手順
+
+バージョニングは SemVer（`vX.Y.Z`）を使います。`v1.0.0` 未満では、
+機能追加・破壊的変更でマイナー（Y）、修正・保守でパッチ（Z）を上げます。
+
+1. リリースするバージョンを決め、対応するマイルストーンのIssueが
+   すべて完了していることを確認する
+2. `develop` から `feature/release-vX.Y.Z` を切り、`package.json` と
+   `package-lock.json` の `version` を `X.Y.Z` に更新して `develop` へPRを出す
+3. `develop` → `main` のリリースPRを出す（タイトル例: `release: vX.Y.Z`）。
+   本文には含まれる主な変更と、対応するマイルストーンへのリンクを書く
+4. 必須チェック（`build` / `analyze` / `dependency-review`）が通ったら、
+   マージコミットでマージする（squashしない。`develop` との履歴を保つため）
+5. `main` のマージコミットにタグ `vX.Y.Z` を付け、GitHub Releaseを作成する
+   - Release notesは自動生成を使い、カテゴリ分けは `.github/release.yml` の
+     ラベル設定に従う。冒頭にハイライトを手書きで追記する
+   - `CHANGELOG.md` は置かない（GitHub Releaseを正とする）
+6. `main` へのpushでCIとCodeQLが成功していることを確認し、
+   マイルストーンを閉じる
+
+緊急修正（hotfix）はパッチバージョンを上げ、`main` から切った `fix/xxx` を
+`main` へPRし、同じ変更を `develop` へも反映してからタグを付けます。
+
 ## コミットメッセージ
 
 Conventional Commits 形式を使います。
