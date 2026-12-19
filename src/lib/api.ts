@@ -9,7 +9,9 @@ export class ApiError extends Error {
   }
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api'
+import { env } from './env'
+
+const API_BASE_URL = env.VITE_API_BASE_URL
 
 /**
  * fetch wrapper that validates the response body with a Zod schema.
