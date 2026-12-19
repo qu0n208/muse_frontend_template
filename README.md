@@ -88,6 +88,18 @@ React Router を使います。ルート定義は `src/router.tsx`、共通レ�
 - 送信は TanStack Query の mutation（例: `useCreateItem`）で行い、成功時に一覧クエリを無効化します。送信中はボタンを無効化し、失敗時はエラーメッセージを表示します
 - サンプル: `src/features/items/item-form.tsx`
 
+## 参照実装（縦切りサンプル）
+
+一覧 → 詳細 → フォームの一連の流れを `items` サンプルで用意しています。新しい画面はこの手順で追加します。
+
+1. `src/features/<feature>/schema.ts` にレスポンス／入力の Zod スキーマを定義する
+2. `src/features/<feature>/api.ts` にクエリ／mutationフックを書く
+3. `src/pages/<feature>/` にページコンポーネントを作り、`QueryState` でローディング／エラー／空状態を表示する
+4. `src/router.tsx` に lazy ルートを追加し、必要なら `src/components/layout.tsx` のナビゲーションに追加する
+5. `src/mocks/handlers.ts` にモックAPIを追加し、テストを書く
+
+サンプル画面: `/items`（一覧）、`/items/:id`（詳細）、`/items/new`（作成フォーム）
+
 ## デザイン
 
 Tailwind CSS v4（`@tailwindcss/vite`）＋ shadcn/ui 型の構成です。
