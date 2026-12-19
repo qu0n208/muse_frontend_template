@@ -34,6 +34,8 @@ npm run dev
 `git config core.hooksPath .githooks` はクローン後に1回だけ必要です。
 これによりpush前にsecretlintが秘密情報をスキャンします（pre-pushフック）。
 secretlintが見つからない場合はpush自体を中止します（fail-closed）。
+フックはpushを実行する側の環境で動くため、開発をコンテナーで行う場合でも、
+pushする側（ホストやWSL）にNode.js（`.nvmrc` のバージョン）が必要です。
 検出値は既定でマスクされます。`--no-maskSecrets` や、検出時でも終了コード0になる
 `--output` は使わないでください。誤検知の場合はルール全体を無効化せず、
 `.secretlintignore` や `allows` に理由付きで個別に許可してください。
