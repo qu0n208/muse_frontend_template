@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 
-import type { Item } from '@/features/items/schema'
+import { itemInputSchema, type Item } from '@/features/items/schema'
 
 export const mockItems: Item[] = Array.from({ length: 12 }, (_, i) => ({
   id: String(i + 1),
@@ -8,6 +8,8 @@ export const mockItems: Item[] = Array.from({ length: 12 }, (_, i) => ({
   description: i === 0 ? 'A sample item served by MSW.' : 'Another sample item.',
   createdAt: `2026-12-${String(20 - i).padStart(2, '0')}T00:00:00.000Z`,
 }))
+
+let nextId = 100
 
 export const handlers = [
   http.get('*/api/items', ({ request }) => {
@@ -31,8 +33,15 @@ export const handlers = [
     return HttpResponse.json({ items: sorted.slice(start, start + pageSize), total: sorted.length, page, pageSize })
   }),
   http.post('*/api/items', async ({ request }) => {
-    const input = (await request.json()) as { title: string; description: string }
-    return HttpResponse.json({ id: '99', ...input, createdAt: '2026-12-20T00:00:00.000Z' }, { status: 201 })
+    const parsed = itemInputSchema.safeParse(await request.json())
+    if (!parsed.success) {
+      return HttpResponse.json({ message: 'Validation failed' }, { status: 422 })
+    }
+    nextId += 1
+    return HttpResponse.json(
+      { id: String(nextId), ...parsed.data, createdAt: new Date().toISOString() },
+      { status: 201 },
+    )
   }),
   http.get('*/api/items/:id', ({ params }) => {
     const item = mockItems.find((candidate) => candidate.id === params.id)

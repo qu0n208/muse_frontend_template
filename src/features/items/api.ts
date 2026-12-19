@@ -14,7 +14,7 @@ export const itemKeys = {
 export function useItems(params: ListParams) {
   return useQuery({
     queryKey: itemKeys.list(params),
-    queryFn: () => apiFetch(`/items?${toQueryString(params)}`, itemListSchema),
+    queryFn: ({ signal }) => apiFetch(`/items?${toQueryString(params)}`, itemListSchema, { signal }),
     placeholderData: (previous) => previous,
   })
 }
@@ -22,7 +22,7 @@ export function useItems(params: ListParams) {
 export function useItem(id: string) {
   return useQuery({
     queryKey: itemKeys.detail(id),
-    queryFn: () => apiFetch(`/items/${id}`, itemSchema),
+    queryFn: ({ signal }) => apiFetch(`/items/${encodeURIComponent(id)}`, itemSchema, { signal }),
   })
 }
 
