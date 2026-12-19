@@ -81,6 +81,13 @@ React Router を使います。ルート定義は `src/router.tsx`、共通レ�
 - ローディング／エラー／空状態の表示は `src/components/query-state.tsx` の `QueryState` で統一します
 - テストでは MSW（`src/mocks/handlers.ts`、`src/mocks/server.ts`）でAPIをモックします。テストごとの差し替えは `server.use(...)` で行います
 
+## フォーム
+
+- フォームは React Hook Form + Zod（`@hookform/resolvers` の `zodResolver`）で検証します。入力スキーマは機能フォルダの `schema.ts` に置き、APIレスポンスのスキーマと分けて定義します
+- ラベル・入力・検証エラーメッセージは `src/components/form-field.tsx` の `FormField` で組み立て、`aria-invalid` / `aria-describedby` を付けます
+- 送信は TanStack Query の mutation（例: `useCreateItem`）で行い、成功時に一覧クエリを無効化します。送信中はボタンを無効化し、失敗時はエラーメッセージを表示します
+- サンプル: `src/features/items/item-form.tsx`
+
 ## デザイン
 
 Tailwind CSS v4（`@tailwindcss/vite`）＋ shadcn/ui 型の構成です。
