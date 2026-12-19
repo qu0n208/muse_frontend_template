@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 
 import { FormField } from '@/components/form-field'
+import { useToast } from '@/components/toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
@@ -15,6 +16,7 @@ type ItemFormProps = {
 /** Sample form: React Hook Form + Zod validation + mutation submit state. */
 export function ItemForm({ onCreated }: ItemFormProps) {
   const createItem = useCreateItem()
+  const { toast } = useToast()
   const {
     register,
     handleSubmit,
@@ -26,8 +28,15 @@ export function ItemForm({ onCreated }: ItemFormProps) {
   })
 
   const onSubmit = handleSubmit(async (values) => {
-    await createItem.mutateAsync(values)
+    try {
+      await createItem.mutateAsync(values)
+    } catch {
+      // Failure is shown via createItem.isError below; swallow here so it
+      // does not become an unhandled promise rejection.
+      return
+    }
     reset()
+    toast('Item saved.')
     onCreated?.()
   })
 

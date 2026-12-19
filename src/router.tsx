@@ -13,7 +13,7 @@ const ItemNewPage = lazy(() => import('@/pages/items/new'))
 const LoginPage = lazy(() => import('@/pages/login'))
 
 function withSuspense(element: React.ReactNode) {
-  return <Suspense fallback={null}>{element}</Suspense>
+  return <Suspense fallback={<p role="status" className="text-muted-foreground">Loading…</p>}>{element}</Suspense>
 }
 
 export const routes: RouteObject[] = [

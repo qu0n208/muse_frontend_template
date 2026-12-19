@@ -1,7 +1,8 @@
 import { Moon, Sun } from 'lucide-react'
-import { useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 
+import { ErrorBoundary } from '@/components/error-boundary'
 import { useAuth } from '@/features/auth/auth'
 
 import { Button } from '@/components/ui/button'
@@ -15,13 +16,15 @@ const navItems = [
 
 function Layout() {
   const { user, signOut } = useAuth()
-  const [dark, setDark] = useState(false)
+  const location = useLocation()
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
 
-  const toggleDark = () => {
-    const next = !dark
-    setDark(next)
-    document.documentElement.classList.toggle('dark', next)
-  }
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', dark)
+    try { localStorage.setItem('theme', dark ? 'dark' : 'light') } catch { /* storage unavailable */ }
+  }, [dark])
+
+  const toggleDark = () => setDark((current) => !current)
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -60,13 +63,14 @@ function Layout() {
             size="icon"
             onClick={toggleDark}
             aria-label="Toggle dark mode"
+            aria-pressed={dark}
           >
             {dark ? <Sun /> : <Moon />}
           </Button>
         </div>
       </header>
       <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
-        <Outlet />
+        <ErrorBoundary resetKey={location.pathname}><Outlet /></ErrorBoundary>
       </main>
       <footer className="border-t py-6">
         <p className="mx-auto w-full max-w-5xl px-6 text-sm text-muted-foreground">

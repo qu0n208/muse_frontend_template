@@ -12,6 +12,8 @@ import {
 import { Input } from '@/components/ui/input'
 import { BarChart } from '@/components/bar-chart'
 import { Label } from '@/components/ui/label'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { formatNumber } from '@/lib/format'
 
 function HomePage() {
   const [count, setCount] = useState(0)
@@ -59,6 +61,22 @@ function HomePage() {
             { label: 'Category B', value: 7 },
             { label: 'Category C', value: 4 },
           ]} />
+        </CardContent>
+      </Card>
+
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle>Table pattern</CardTitle>
+          <CardDescription>Basic table parts with shared number formatting.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader><TableRow><TableHead>Category</TableHead><TableHead>Items</TableHead></TableRow></TableHeader>
+            <TableBody>
+              <TableRow><TableCell>Category A</TableCell><TableCell>{formatNumber(1200)}</TableCell></TableRow>
+              <TableRow><TableCell>Category B</TableCell><TableCell>{formatNumber(700)}</TableCell></TableRow>
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </div>
