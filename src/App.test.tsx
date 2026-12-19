@@ -52,6 +52,12 @@ describe('App routing', () => {
     ).toBeInTheDocument()
   })
 
+  it('filters the item list by URL query parameters', async () => {
+    renderAt('/items?q=First')
+    expect(await screen.findByRole('link', { name: 'First item' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Second item' })).not.toBeInTheDocument()
+  })
+
   it('increments the counter on the home page', async () => {
     const user = userEvent.setup()
     renderAt('/')

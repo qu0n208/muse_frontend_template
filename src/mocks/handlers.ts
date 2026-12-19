@@ -2,35 +2,41 @@ import { http, HttpResponse } from 'msw'
 
 import type { Item } from '@/features/items/schema'
 
-export const mockItems: Item[] = [
-  {
-    id: '1',
-    title: 'First item',
-    description: 'A sample item served by MSW.',
-    createdAt: '2026-12-20T00:00:00.000Z',
-  },
-  {
-    id: '2',
-    title: 'Second item',
-    description: 'Another sample item.',
-    createdAt: '2026-12-20T00:00:00.000Z',
-  },
-]
+export const mockItems: Item[] = Array.from({ length: 12 }, (_, i) => ({
+  id: String(i + 1),
+  title: i === 0 ? 'First item' : i === 1 ? 'Second item' : `Item ${i + 1}`,
+  description: i === 0 ? 'A sample item served by MSW.' : 'Another sample item.',
+  createdAt: `2026-12-${String(20 - i).padStart(2, '0')}T00:00:00.000Z`,
+}))
 
 export const handlers = [
-  http.get('*/api/items', () => HttpResponse.json(mockItems)),
+  http.get('*/api/items', ({ request }) => {
+    const url = new URL(request.url)
+    const q = (url.searchParams.get('q') ?? '').toLowerCase()
+    const sort = url.searchParams.get('sort') ?? 'createdAt-desc'
+    const page = Math.max(1, Number(url.searchParams.get('page')) || 1)
+    const pageSize = Math.min(100, Math.max(1, Number(url.searchParams.get('pageSize')) || 10))
+    const filtered = mockItems.filter(
+      (item) => !q || item.title.toLowerCase().includes(q) || item.description.toLowerCase().includes(q),
+    )
+    const sorted = [...filtered].sort((a, b) => {
+      switch (sort) {
+        case 'title-asc': return a.title.localeCompare(b.title)
+        case 'title-desc': return b.title.localeCompare(a.title)
+        case 'createdAt-asc': return a.createdAt.localeCompare(b.createdAt)
+        default: return b.createdAt.localeCompare(a.createdAt)
+      }
+    })
+    const start = (page - 1) * pageSize
+    return HttpResponse.json({ items: sorted.slice(start, start + pageSize), total: sorted.length, page, pageSize })
+  }),
   http.post('*/api/items', async ({ request }) => {
     const input = (await request.json()) as { title: string; description: string }
-    return HttpResponse.json(
-      { id: '3', ...input, createdAt: '2026-12-20T00:00:00.000Z' },
-      { status: 201 },
-    )
+    return HttpResponse.json({ id: '99', ...input, createdAt: '2026-12-20T00:00:00.000Z' }, { status: 201 })
   }),
   http.get('*/api/items/:id', ({ params }) => {
     const item = mockItems.find((candidate) => candidate.id === params.id)
-    if (!item) {
-      return HttpResponse.json({ message: 'Not found' }, { status: 404 })
-    }
+    if (!item) return HttpResponse.json({ message: 'Not found' }, { status: 404 })
     return HttpResponse.json(item)
   }),
 ]
