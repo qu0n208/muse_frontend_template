@@ -107,6 +107,12 @@ React Router を使います。ルート定義は `src/router.tsx`、共通レ�
 
 サンプル画面: `/items`（一覧）、`/items/:id`（詳細）、`/items/new`（作成フォーム）
 
+## 認証
+
+- 認証状態は `src/features/auth/auth.tsx` の `AuthProvider` / `useAuth` で持ち、保護したいルートは `RequireAuth` で囲みます（サンプル: `/items/new`）。未認証時は `/login` へリダイレクトし、ログイン後に元の画面へ戻ります
+- 現状はモック実装です。実際の方式（OIDC、セッションCookie等）はアプリごとに決め、`signIn` / `signOut` と初期ユーザー取得を実プロバイダーに置き換えます。インターフェースは維持してください
+- クライアント側のガードは表示制御にすぎません。認可は必ずAPI側で強制してください
+
 ## グラフ表示
 
 - 棒グラフは依存なしの自前SVG部品 `src/components/bar-chart.tsx`（`BarChart`）を使います。テンプレート段階ではバンドル・保守コストを避け、アクセシビリティを自前で担保する判断です

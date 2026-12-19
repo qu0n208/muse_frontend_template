@@ -4,13 +4,14 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { createQueryClient } from './lib/query-client'
+import { AuthProvider } from './features/auth/auth'
 import { routes } from './router'
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
   return render(
     <QueryClientProvider client={createQueryClient()}>
-      <RouterProvider router={router} />
+      <AuthProvider><RouterProvider router={router} /></AuthProvider>
     </QueryClientProvider>,
   )
 }
@@ -56,6 +57,14 @@ describe('App routing', () => {
     renderAt('/items?q=First')
     expect(await screen.findByRole('link', { name: 'First item' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Second item' })).not.toBeInTheDocument()
+  })
+
+  it('redirects unauthenticated users from /items/new to login and back', async () => {
+    const user = userEvent.setup()
+    renderAt('/items/new')
+    expect(await screen.findByText('Mock sign-in for the template. Replace with the real provider.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByRole('heading', { name: 'New item' })).toBeInTheDocument()
   })
 
   it('increments the counter on the home page', async () => {
