@@ -1,6 +1,8 @@
 import { Moon, Sun } from 'lucide-react'
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
+
+import { useAuth } from '@/features/auth/auth'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -12,6 +14,7 @@ const navItems = [
 ]
 
 function Layout() {
+  const { user, signOut } = useAuth()
   const [dark, setDark] = useState(false)
 
   const toggleDark = () => {
@@ -41,11 +44,20 @@ function Layout() {
               </NavLink>
             ))}
           </nav>
+          <div className="ml-auto flex items-center gap-2">
+            {user ? (
+              <>
+                <span className="text-sm text-muted-foreground">{user.name}</span>
+                <Button type="button" variant="ghost" size="sm" onClick={signOut}>Sign out</Button>
+              </>
+            ) : (
+              <Button asChild variant="ghost" size="sm"><Link to="/login">Sign in</Link></Button>
+            )}
+          </div>
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="ml-auto"
             onClick={toggleDark}
             aria-label="Toggle dark mode"
           >
