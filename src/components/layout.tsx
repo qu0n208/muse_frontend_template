@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 const navItems = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About' },
+  { to: '/items', label: 'Items' },
 ]
 
 function Layout() {
