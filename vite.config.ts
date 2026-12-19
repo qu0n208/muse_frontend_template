@@ -1,4 +1,6 @@
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 
 // Security headers for the dev/preview servers. Production hosting must
@@ -65,7 +67,12 @@ const fsDeny = [
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
   server: {
     // Loopback only. Never commit host: true / '0.0.0.0': an exposed
     // dev server has repeatedly been the target of file-read/RCE
