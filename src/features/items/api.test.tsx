@@ -11,16 +11,16 @@ import { server } from '@/mocks/server'
 import { useItems } from './api'
 
 function ItemList() {
-  const query = useItems()
+  const query = useItems({ q: '', sort: 'createdAt-desc', page: 1, pageSize: 10 })
   return (
     <QueryState
       query={query}
-      isEmpty={(items) => items.length === 0}
+      isEmpty={(data) => data.items.length === 0}
       emptyMessage="No items."
     >
-      {(items) => (
+      {(data) => (
         <ul>
-          {items.map((item) => (
+          {data.items.map((item) => (
             <li key={item.id}>{item.title}</li>
           ))}
         </ul>
@@ -45,7 +45,7 @@ describe('useItems with MSW', () => {
   })
 
   it('shows the empty state for an empty list', async () => {
-    server.use(http.get('*/api/items', () => HttpResponse.json([])))
+    server.use(http.get('*/api/items', () => HttpResponse.json({ items: [], total: 0, page: 1, pageSize: 10 })))
     render(<ItemList />, { wrapper })
     expect(await screen.findByText('No items.')).toBeInTheDocument()
   })

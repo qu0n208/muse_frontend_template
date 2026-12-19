@@ -81,6 +81,13 @@ React Router を使います。ルート定義は `src/router.tsx`、共通レ�
 - ローディング／エラー／空状態の表示は `src/components/query-state.tsx` の `QueryState` で統一します
 - テストでは MSW（`src/mocks/handlers.ts`、`src/mocks/server.ts`）でAPIをモックします。テストごとの差し替えは `server.use(...)` で行います
 
+## 一覧（検索・絞り込み・並び替え・ページング）
+
+- 一覧の状態（キーワード `q`、並び順 `sort`、ページ `page` / `pageSize`）は URL クエリパラメータと同期します（`src/hooks/use-list-params.ts` の `useListParams`）。表示を共有・リロードでき、条件変更時はページを1に戻します
+- APIは `{ items, total, page, pageSize }` 形式で返し、絞り込み・並び替え・ページングはサーバー側で行う前提です。モック（MSW）も同じ条件に対応しています
+- 機能固有の絞り込み条件は、同じ方式でクエリパラメータに追加します
+- サンプル: `/items`（検索・並び替え・ページング付き一覧）
+
 ## フォーム
 
 - フォームは React Hook Form + Zod（`@hookform/resolvers` の `zodResolver`）で検証します。入力スキーマは機能フォルダの `schema.ts` に置き、APIレスポンスのスキーマと分けて定義します

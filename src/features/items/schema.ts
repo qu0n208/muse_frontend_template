@@ -9,7 +9,13 @@ export const itemSchema = z.object({
 
 export type Item = z.infer<typeof itemSchema>
 
-export const itemListSchema = z.array(itemSchema)
+export const itemListSchema = z.object({
+  items: z.array(itemSchema),
+  total: z.number(),
+  page: z.number(),
+  pageSize: z.number(),
+})
+export type ItemList = z.infer<typeof itemListSchema>
 
 export const itemInputSchema = z.object({
   title: z.string().min(1, 'Title is required.').max(100),
