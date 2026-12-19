@@ -4,7 +4,7 @@ React + TypeScript + Vite の基礎的なフロントエンドアプリケーシ
 
 ## セットアップ
 
-Node.js 24.24.0（`.nvmrc`）と npm 11.10 以上が必要です。セキュリティ修正済みの
+Node.js 26.15.1（`.nvmrc`）と npm 11.10 以上が必要です。セキュリティ修正済みの
 バージョン以外では `engine-strict` によりインストールが失敗します。
 
 ```bash
@@ -70,7 +70,7 @@ Tailwind CSS v4（`@tailwindcss/vite`）＋ shadcn/ui 型の構成です。
 
 VS Code の Dev Containers 拡張で「Reopen in Container」を選ぶと、`.devcontainer/` の定義でコンテナーが起動します。
 
-- ベースイメージは Node.js 24.24.0 をダイジェスト固定し、ビルド時に Debian のセキュリティ更新を適用します
+- ベースイメージは Node.js 26.15.1 をダイジェスト固定し、ビルド時に Debian のセキュリティ更新を適用します
 - マウントされるのはこの作業ディレクトリのみです。DockerソケットやSSH鍵、クラウド認証情報はマウントしないでください（コンテナー内のコードから読めてしまいます）
 - コンテナー内は非rootユーザー（node）で、Linux capability は全て削除され、権限昇格も禁止されています
 - 依存関係は `npm ci --ignore-scripts` でロックファイルどおりにインストールされます
