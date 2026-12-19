@@ -1,7 +1,7 @@
-# Node.js 24.24.0 LTS (2026-12 security release), pinned by digest so a
+# Node.js 26.15.1 LTS (2026-12 security release, incl. CVE-2026-143945 fix), pinned by digest so a
 # moved tag cannot silently change the base image. Dependabot (docker
 # ecosystem) proposes digest updates; review and merge them promptly.
-FROM node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+FROM node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214
 
 # Apply Debian security updates available at build time and install only
 # the minimum tools needed for development.
