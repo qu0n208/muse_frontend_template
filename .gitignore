@@ -22,3 +22,21 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Secrets and credentials: never commit these.
+# (.npmrc in this repo is committed on purpose and must never
+# contain a token; put registry tokens in ~/.npmrc instead.)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+.aws/
+.ssh/
+
+# Tooling output
+coverage
+.vite

@@ -4,17 +4,27 @@ React + TypeScript + Vite の基礎的なフロントエンドアプリケーシ
 
 ## セットアップ
 
+Node.js 24.24.0（`.nvmrc`）と npm 11.10 以上が必要です。セキュリティ修正済みの
+バージョン以外では `engine-strict` によりインストールが失敗します。
+
 ```bash
-npm install
+npm ci --ignore-scripts
 npm run dev
 ```
 
+`npm install` ではなく `npm ci` を使うことで、ロックファイルどおりの
+バージョンだけが入ります。依存パッケージのインストールスクリプトは
+`.npmrc` で無効化されており、公開から7日未満のバージョンも拒否されます
+（サプライチェーン攻撃対策）。スクリプトが本当に必要なパッケージは、
+内容を確認したうえで `npm rebuild <package> --ignore-scripts=false` を
+個別に実行してください。
+
 ## スクリプト
 
-- `npm run dev` — 開発サーバー起動
+- `npm run dev` — 開発サーバー起動（127.0.0.1:5173 のみ）
 - `npm run build` — 型チェック＋本番ビルド
 - `npm run lint` — Lint（oxlint）
-- `npm run preview` — ビルド結果のプレビュー
+- `npm run preview` — ビルド結果のプレビュー（127.0.0.1:4173 のみ）
 
 ## ディレクトリ構成
 
@@ -34,7 +44,56 @@ src/
 
 VS Code の Dev Containers 拡張で「Reopen in Container」を選ぶと、`.devcontainer/` の定義でコンテナーが起動します。
 
-- マウントされるのはこの作業ディレクトリのみで、ホスト側の他のディレクトリには影響しません
-- コンテナー内は非rootユーザー（node）で作業します
-- 依存関係（node_modules）はコンテナー側でインストールされます
+- ベースイメージは Node.js 24.24.0 をダイジェスト固定し、ビルド時に Debian のセキュリティ更新を適用します
+- マウントされるのはこの作業ディレクトリのみです。DockerソケットやSSH鍵、クラウド認証情報はマウントしないでください（コンテナー内のコードから読めてしまいます）
+- コンテナー内は非rootユーザー（node）で、Linux capability は全て削除され、権限昇格も禁止されています
+- 依存関係は `npm ci --ignore-scripts` でロックファイルどおりにインストールされます
 - 開発サーバーのポート5173が転送されます
+
+## セキュリティ
+
+### 開発・プレビューサーバー
+
+`vite.config.ts` で次を有効化しています。
+
+- 127.0.0.1 のみにバインド（`--host` や `host: true` で公開しないこと。公開された開発サーバーはファイル読み取り・RCEの攻撃対象になってきました）
+- `allowedHosts` による Host ヘッダー制限（DNSリバインディング対策）、CORS無効
+- `server.fs.strict` と `.env`・鍵・`.git` 等の配信拒否リスト
+- CSP、`X-Content-Type-Options`、`Referrer-Policy`、`Permissions-Policy`、フレーム埋め込み禁止などのヘッダー
+- 本番ビルドではソースマップを出力しません
+
+外部APIやフォント等を追加する場合は、CSPにオリジンを明示的に追加してください。`*` は使わないでください。
+
+### 本番配信時の必須ヘッダー
+
+静的ホスティング側で、少なくとも次を付与してください（プレビューサーバーの
+CSPがそのまま使えます）。ヘッダーを設定できないホスティングでは、
+CDNやリバースプロキシを前段に置いてください。
+
+```
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Resource-Policy: same-origin
+```
+
+HSTSは本番のHTTPS配信でのみ付与してください。`VITE_` プレフィックスの
+環境変数はクライアントに埋め込まれて公開されるため、秘密情報を入れないでください。
+
+### 依存関係とCI
+
+- Dependabot が npm・Docker（開発コンテナー）・GitHub Actions を毎週確認します。通常更新には7日（Dockerは3日）のクールダウンがあり、セキュリティ更新は遅延しません
+- CI（`.github/workflows/ci.yml`）で `npm audit --audit-level=high`、Lint、ビルドを実行し、PRでは依存関係レビューを行います。週次実行で、変更がなくても新規脆弱性を検出します
+- CodeQL（`.github/workflows/codeql.yml`）で静的解析を行います
+- GitHub Actions はコミットSHAで固定し、トークン権限は最小化しています。キャッシュは使っていません
+
+### リポジトリ設定（手動確認）
+
+コードでは設定できないため、GitHub側で次を有効化してください。
+
+- Settings → Code security: Dependabot alerts / security updates、Secret scanning と Push protection、Private vulnerability reporting
+- Settings → Actions → General: Workflow permissions を read-only にする
+- Settings → Branches: `main` にブランチ保護（PR必須、CI・CodeQLのステータスチェック必須、force push禁止）
