@@ -107,6 +107,13 @@ React Router を使います。ルート定義は `src/router.tsx`、共通レ�
 
 サンプル画面: `/items`（一覧）、`/items/:id`（詳細）、`/items/new`（作成フォーム）
 
+## グラフ表示
+
+- 棒グラフは依存なしの自前SVG部品 `src/components/bar-chart.tsx`（`BarChart`）を使います。テンプレート段階ではバンドル・保守コストを避け、アクセシビリティを自前で担保する判断です
+- 同じデータを表形式（視覚的には非表示）でも描画し、スクリーンリーダーで正確な値が読めます
+- インタラクティブなグラフや複数系列が必要になった時点で、グラフライブラリ（Recharts等）の導入を再検討します
+- サンプル: ホーム画面の「Chart pattern」カード
+
 ## デザイン
 
 Tailwind CSS v4（`@tailwindcss/vite`）＋ shadcn/ui 型の構成です。
