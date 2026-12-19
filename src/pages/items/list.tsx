@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 
 import { QueryState } from '@/components/query-state'
@@ -9,7 +10,15 @@ import { useItems } from '@/features/items/api'
 import { useListParams } from '@/hooks/use-list-params'
 
 function ItemListPage() {
-  const { params, update } = useListParams()
+  const { params, update } = useListParams('createdAt-desc', ['createdAt-desc', 'createdAt-asc', 'title-asc', 'title-desc'])
+  const [keyword, setKeyword] = useState(params.q)
+  // Debounce search input so typing does not fire a request per keystroke.
+  useEffect(() => {
+    if (keyword === params.q) return
+    const timer = setTimeout(() => update({ q: keyword, page: 1 }, { replace: true }), 300)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keyword])
   const query = useItems(params)
   const totalPages = query.data ? Math.max(1, Math.ceil(query.data.total / params.pageSize)) : 1
   return (
@@ -21,8 +30,8 @@ function ItemListPage() {
       <div className="flex flex-wrap items-end gap-4">
         <div className="flex flex-col gap-2">
           <Label htmlFor="search">Search</Label>
-          <Input id="search" value={params.q} placeholder="Keyword"
-            onChange={(e) => update({ q: e.target.value, page: 1 })} />
+          <Input id="search" value={keyword} placeholder="Keyword"
+            onChange={(e) => setKeyword(e.target.value)} />
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="sort">Sort</Label>
