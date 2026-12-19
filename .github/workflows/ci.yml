@@ -39,6 +39,8 @@ jobs:
         run: npm audit --audit-level=high
       - name: Lint
         run: npm run lint
+      - name: Test
+        run: npm test
       - name: Build (type check + production bundle)
         run: npm run build
 

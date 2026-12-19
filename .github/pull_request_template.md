@@ -14,6 +14,7 @@
 
 <!-- ローカルでの確認手順・結果（lint / build / 動作確認） -->
 
+- [ ] `npm test` が通る
 - [ ] `npm run lint` が通る
 - [ ] `npm run build` が通る
 

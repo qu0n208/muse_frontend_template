@@ -25,6 +25,7 @@ npm run dev
 - `npm run build` — 型チェック＋本番ビルド
 - `npm run lint` — Lint（oxlint）
 - `npm run preview` — ビルド結果のプレビュー（127.0.0.1:4173 のみ）
+- `npm test` — テスト実行（Vitest）。開発中は `npm run test:watch`
 
 ## ディレクトリ構成
 
