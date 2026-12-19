@@ -44,6 +44,18 @@ src/
   main.tsx     エントリーポイント
 ```
 
+## ルーティング
+
+React Router を使います。ルート定義は `src/router.tsx`、共通レイアウト（ヘッダー・フッター・ダークモード切替）は `src/components/layout.tsx`、画面は `src/pages/` に置きます。
+
+ページを足す手順は次のとおりです。
+
+1. `src/pages/` に画面コンポーネントを作る（default export）
+2. `src/router.tsx` に `lazy()` で読み込むルートを追加する（ルート単位でコード分割されます）
+3. 必要なら `src/components/layout.tsx` のナビゲーションに追加する
+
+未知のパスは `src/pages/not-found.tsx`（404）を表示します。
+
 ## デザイン
 
 Tailwind CSS v4（`@tailwindcss/vite`）＋ shadcn/ui 型の構成です。
