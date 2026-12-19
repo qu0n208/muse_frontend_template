@@ -43,6 +43,8 @@ jobs:
         run: npm run test:coverage
       - name: Build (type check + production bundle)
         run: npm run build
+      - name: Secretlint (fail-closed secret scan)
+        run: npm run secretlint
 
   dependency-review:
     if: github.event_name == 'pull_request'

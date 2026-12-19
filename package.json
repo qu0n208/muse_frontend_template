@@ -15,7 +15,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "secretlint": "secretlint \"**/*\""
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.15",
@@ -45,6 +46,7 @@
     "jsdom": "^31.1.0",
     "msw": "^3.0.10",
     "oxlint": "^1.97.0",
+    "secretlint": "^14.1.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.1.2",
     "vite": "^8.4.3",
