@@ -73,6 +73,14 @@ React Router を使います。ルート定義は `src/router.tsx`、共通レ�
 
 未知のパスは `src/pages/not-found.tsx`（404）を表示します。
 
+## データ取得
+
+- サーバー状態は TanStack Query（`src/lib/query-client.ts`、`QueryClientProvider` は `src/App.tsx`）で管理します
+- API呼び出しは `src/lib/api.ts` の `apiFetch(path, schema)` を使い、レスポンスを Zod スキーマで検証します。接続先は環境変数 `VITE_API_BASE_URL`（既定 `/api`）で切り替えます
+- 機能ごとのスキーマとクエリフックは `src/features/<feature>/`（`schema.ts` / `api.ts`）に置きます。サンプルは `src/features/items/`
+- ローディング／エラー／空状態の表示は `src/components/query-state.tsx` の `QueryState` で統一します
+- テストでは MSW（`src/mocks/handlers.ts`、`src/mocks/server.ts`）でAPIをモックします。テストごとの差し替えは `server.use(...)` で行います
+
 ## デザイン
 
 Tailwind CSS v4（`@tailwindcss/vite`）＋ shadcn/ui 型の構成です。
