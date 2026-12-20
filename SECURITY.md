@@ -59,6 +59,8 @@ API キー等の秘密情報がこのリポジトリに混入しているのを�
   検出値はマスクされ、報告に出しません。
 - CodeQL と依存関係レビュー（dependency-review）を PR の必須チェック化。
 - Dependabot による npm・Docker・GitHub Actions の更新確認。
+- OSV-Scanner（OSV データベース）と Trivy（開発コンテナーイメージ）に
+  よる週次脆弱性スキャン（下記「脆弱性診断の定期確認」）。
 - 新規依存は公開後7日ルール（クールダウン）と `ignore-scripts` で
   サプライチェーンリスクを抑えます。
 - GitHub Actions はコミット SHA で固定し、トークン権限を最小化。
@@ -67,3 +69,39 @@ API キー等の秘密情報がこのリポジトリに混入しているのを�
 生成先プロジェクトでも、依存関係・開発コンテナーのベースイメージ・
 GitHub Actions のピン留めを最新に保ち、README の本番用ヘッダー一覧を
 適用してください。
+
+## 脆弱性診断の定期確認
+
+診断は自動で回し、人が確認するのは「失敗に気づいて対応する」部分です。
+
+| 診断 | 頻度 | 対象 | 失敗時の見え方 |
+|---|---|---|---|
+| Dependabot | 週次（月曜）＋セキュリティ更新は随時 | npm・Docker・GitHub Actions | 更新PR／Securityタブのアラート |
+| CI（`npm audit --audit-level=high` 含む） | PR・push・週次（月曜 03:17 UTC） | 依存パッケージ | 必須チェック `build` の失敗 |
+| OSV-Scanner（`.github/workflows/security-scan.yml`） | 週次（月曜 03:47 UTC） | `package-lock.json`（OSVデータベース） | ワークフロー失敗＋SecurityタブのSARIFアラート |
+| Trivy（同上） | 週次（月曜 03:47 UTC） | 開発コンテナーイメージ（Debianパッケージ含む） | ワークフロー失敗＋SecurityタブのSARIFアラート |
+| CodeQL | PR・push・週次 | ソースコード | 必須チェック `analyze` の失敗 |
+
+OSV-Scanner は Dependabot／`npm audit`（GitHub Advisory Database）と
+独立した第二の診断源です。Trivy は HIGH／CRITICAL かつ修正版がある
+脆弱性で失敗し、修正版がないものは Security タブに表示のみ残ります。
+
+### 気づく仕組み（通知）
+
+- GitHub の通知設定で、このリポジトリの Actions 失敗と Dependabot
+  アラートを購読してください（Watch → Custom → Actions / Security alerts）。
+- 週次ワークフロー（CI・Security Scan・CodeQL）の直近実行結果と
+  Dependabot アラートの未対応件数を、週1回まとめて確認します。
+  異常（失敗・新規アラート）がある場合のみ対応を起票し、正常時は
+  報告しません。
+
+### 月次棚卸し
+
+月1回、次を確認します。
+
+- `npm audit`（moderate 以下を含む全件）の結果と、対応しないものの理由
+- Dependabot／OSV／Trivy アラートの滞留（未対応のまま残っているもの）
+- 固定した GitHub Actions・ベースイメージの更新PRが滞留していないか
+
+対応しない脆弱性は、理由（到達可能性がない等）と再確認時期を記録して
+からアラートを閉じます。理由なくアラートを消さないでください。

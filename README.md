@@ -208,6 +208,7 @@ HSTSは本番のHTTPS配信でのみ付与してください。`VITE_` プレフ
 - Dependabot が npm・Docker（開発コンテナー）・GitHub Actions を毎週確認します。通常更新には7日（Dockerは3日）のクールダウンがあり、セキュリティ更新は遅延しません
 - CI（`.github/workflows/ci.yml`）で `npm audit --audit-level=high`、Lint、テスト、ビルドを実行し、PRでは依存関係レビューを行います。週次実行で、変更がなくても新規脆弱性を検出します
 - CodeQL（`.github/workflows/codeql.yml`）で静的解析を行います
+- Security Scan（`.github/workflows/security-scan.yml`）で、OSV-Scanner による依存パッケージの第二診断と、Trivy による開発コンテナーイメージの脆弱性スキャンを週次実行し、結果を Security タブへ SARIF で上げます。通知と月次棚卸しの手順は [SECURITY.md](SECURITY.md) の「脆弱性診断の定期確認」を参照してください
 - GitHub Actions はコミットSHAで固定し、トークン権限は最小化しています。キャッシュは使っていません
 
 ### リポジトリ設定（手動確認）
