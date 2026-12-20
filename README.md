@@ -67,6 +67,8 @@ npm run test:e2e:install   # Chromium のダウンロード
 npm run test:e2e
 ```
 
+アクセシビリティは `e2e/accessibility.spec.ts` で axe（`@axe-core/playwright`）により WCAG 2.2 AA タグで検査し、serious／critical の違反で失敗します（minor／moderate は棚卸し対象として出力のみ）。画面を追加したら検査対象パスにも追加してください。
+
 開発コンテナー内ではブラウザのOSライブラリが不足する場合があります。その場合はホスト側で実行するか、コンテナーに必要なライブラリを追加してください。CIでは `e2e` ジョブが `--with-deps` 付きでインストールし、失敗時にレポートとトレースをアーティファクトへ保存します。
 
 ## ディレクトリ構成
