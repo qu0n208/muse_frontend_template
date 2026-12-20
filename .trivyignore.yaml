@@ -1,0 +1,169 @@
+# Temporary Trivy exceptions for the devcontainer image scan.
+#
+# All entries are HIGH vulnerabilities in tar 7.5.22 bundled with npm
+# (usr/local/lib/node_modules/npm/node_modules/tar). Upstream npm/Node
+# does not yet bundle tar >= 8.0.2 (the first release fixing all of
+# these), and swapping in tar 8 breaks npm (API incompatibility).
+# The scanned image is devcontainer-only, and npm mainly extracts
+# integrity-verified registry tarballs, so the practical risk is
+# limited until upstream updates.
+#
+# Remove these exceptions once upstream bundles tar >= 8.0.2.
+# Tracking issue: #77
+# Note: Trivy does not auto-detect this file; the Security Scan
+# workflow passes --ignorefile .trivyignore.yaml explicitly.
+vulnerabilities:
+  - id: CVE-2026-140118
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140119
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140229
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140230
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140231
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140234
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140235
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140236
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140238
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140239
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140240
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140241
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140242
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140244
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140245
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140246
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140247
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140248
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140249
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140250
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140251
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
+  - id: CVE-2026-140252
+    statement: >-
+      npm-bundled tar 7.5.22 in the devcontainer image; upstream
+      npm/Node does not yet bundle tar >= 8.0.2 and swapping tar 8
+      breaks npm. Devcontainer-only image; temporary exception,
+      remove when upstream updates (issue #77).
+    expired_at: 2027-01-20
