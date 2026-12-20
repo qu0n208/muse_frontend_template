@@ -56,8 +56,18 @@ pushする側（ホストやWSL）にNode.js（`.nvmrc` のバージョン）が
 - `npm test` — テスト実行（Vitest）。開発中は `npm run test:watch`
 - `npm run test:coverage` — カバレッジ付きテスト実行（閾値は当面50%）
 - `npm run secretlint` — 秘密情報スキャン（pre-pushとCIでも実行）
+- `npm run test:e2e` — E2Eテスト（Playwright、本番ビルドをプレビュー配信して検証）
 
 テストは Testing Library + user-event でユーザー操作に近い形で書き、`src/test/setup.ts` で jest-dom マッチャーと自動クリーンアップを有効化しています。
+
+E2Eテストは `e2e/` に Playwright で書きます（Chromiumのみ）。対象は本番ビルドのプレビュー配信（127.0.0.1:4173）で、APIはテスト内で `page.route()` によりスタブします。`ignore-scripts` のためブラウザは自動ダウンロードされません。初回のみ次を実行してください。
+
+```bash
+npm run test:e2e:install   # Chromium のダウンロード
+npm run test:e2e
+```
+
+開発コンテナー内ではブラウザのOSライブラリが不足する場合があります。その場合はホスト側で実行するか、コンテナーに必要なライブラリを追加してください。CIでは `e2e` ジョブが `--with-deps` 付きでインストールし、失敗時にレポートとトレースをアーティファクトへ保存します。
 
 ## ディレクトリ構成
 
