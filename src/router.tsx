@@ -1,16 +1,17 @@
-import { lazy, Suspense } from 'react'
+import { Suspense } from 'react'
 import { createBrowserRouter, type RouteObject } from 'react-router'
 
 import { Layout } from '@/components/layout'
 import { RequireAuth } from '@/features/auth/auth'
-
-const HomePage = lazy(() => import('@/pages/home'))
-const AboutPage = lazy(() => import('@/pages/about'))
-const NotFoundPage = lazy(() => import('@/pages/not-found'))
-const ItemListPage = lazy(() => import('@/pages/items/list'))
-const ItemDetailPage = lazy(() => import('@/pages/items/detail'))
-const ItemNewPage = lazy(() => import('@/pages/items/new'))
-const LoginPage = lazy(() => import('@/pages/login'))
+import {
+  AboutPage,
+  HomePage,
+  ItemDetailPage,
+  ItemListPage,
+  ItemNewPage,
+  LoginPage,
+  NotFoundPage,
+} from '@/pages/lazy-pages'
 
 function withSuspense(element: React.ReactNode) {
   return <Suspense fallback={<p role="status" className="text-muted-foreground">Loading…</p>}>{element}</Suspense>

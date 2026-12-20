@@ -1,14 +1,7 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 
-export type User = { id: string; name: string }
-type AuthState = {
-  user: User | null
-  signIn: (name: string) => void
-  signOut: () => void
-}
-
-const AuthContext = createContext<AuthState | null>(null)
+import { AuthContext, useAuth, type AuthState, type User } from '@/features/auth/auth-context'
 
 /**
  * Mock authentication pattern. The real mechanism (OIDC, session cookie,
@@ -33,12 +26,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signOut: () => setUser(null),
   }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-}
-
-export function useAuth(): AuthState {
-  const ctx = useContext(AuthContext)
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider')
-  return ctx
 }
 
 /** Route guard: redirects unauthenticated users to /login, preserving the

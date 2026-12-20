@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 
 import { ErrorBoundary } from '@/components/error-boundary'
-import { useAuth } from '@/features/auth/auth'
+import { useAuth } from '@/features/auth/auth-context'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
