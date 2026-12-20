@@ -1,0 +1,73 @@
+name: Security Scan
+
+# Weekly vulnerability scans that complement Dependabot / npm audit
+# (GitHub Advisory Database) with a second source (OSV) and a scan of
+# the dev container image itself. Failures surface as a red run here
+# and as SARIF alerts in the Security tab; see SECURITY.md
+# "脆弱性診断の定期確認" for the notification / triage procedure.
+on:
+  schedule:
+    - cron: "47 3 * * 1" # Mondays 03:47 UTC, after the weekly CI audit
+  workflow_dispatch:
+
+# Least-privilege token; jobs raise it only where required.
+permissions:
+  contents: read
+
+concurrency:
+  group: security-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Second vulnerability source: OSV database, independent of the
+  # GitHub Advisory Database used by Dependabot and npm audit.
+  osv-scanner:
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    # Pinned to a full commit SHA (tags are movable); Dependabot
+    # (github-actions ecosystem) keeps the pin current.
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    with:
+      scan-args: |-
+        -r
+        ./
+      fail-on-vuln: true
+      upload-sarif: true
+
+  # Scan the dev container image (Debian packages included), which
+  # Dependabot's digest updates alone do not inspect.
+  trivy-devcontainer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build dev container image
+        run: docker build -t devcontainer-scan:local .devcontainer
+      # SHA-pinned: trivy-action tags were force-pushed in the March
+      # 2026 supply-chain incident, so never reference it by tag.
+      - name: Trivy scan (SARIF)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: v0.77.0
+          image-ref: devcontainer-scan:local
+          format: sarif
+          output: trivy-results.sarif
+          severity: HIGH,CRITICAL
+          # Only fail on vulnerabilities with a fix available; unfixed
+          # findings stay visible in the Security tab without turning
+          # every weekly run permanently red.
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Upload SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: trivy-results.sarif
+          category: trivy-devcontainer
