@@ -1,7 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+
+import { ToastContext } from '@/components/toast-context'
 
 type Toast = { id: number; message: string }
-const ToastContext = createContext<{ toast: (message: string) => void } | null>(null)
 const MAX_TOASTS = 3
 
 /** Minimal toast pattern. Replace with a library (e.g. sonner) if richer
@@ -36,9 +37,4 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       </div>
     </ToastContext.Provider>
   )
-}
-export function useToast() {
-  const ctx = useContext(ToastContext)
-  if (!ctx) throw new Error('useToast must be used within ToastProvider')
-  return ctx
 }

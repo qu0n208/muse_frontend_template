@@ -9,7 +9,8 @@ React + TypeScript + Vite の基礎的なフロントエンドアプリケーシ
 1. GitHubで **Use this template → Create a new repository** を選び、**Include all branches** にチェックして作成します（`main` と `develop` の両方を引き継ぐため）
 2. コピー後に置き換えるもの: リポジトリ名・`package.json` の `name`、READMEのタイトルと説明、LICENSEの著作権者、`.github/CODEOWNERS`、Issueフォームの例示
 3. コピー元バージョンを実アプリのREADMEに記録します（例: `based on muse_frontend_template v0.3.0`）
-4. 実アプリ側でも、ブランチ保護ルールセット、Actions権限、Dependabot、Dependency graph等のリポジトリ設定を同じ内容で適用します（設定はコピーされません）
+4. 実アプリ側でも、ブランチ保護ルールセット（CIのsecretlintチェックを含む必須チェック）、Actions権限、Dependabot、Dependency graph等のリポジトリ設定を同じ内容で適用します（設定はコピーされません）
+5. ローカルで `git config core.hooksPath .githooks` を1回実行し、pre-pushの秘密情報スキャンを有効化します
 
 ### テンプレート更新の伝播方針
 
@@ -26,8 +27,18 @@ Node.js 26.15.1（`.nvmrc`）と npm 11.10 以上が必要です。セキュリ�
 
 ```bash
 npm ci --ignore-scripts
+git config core.hooksPath .githooks
 npm run dev
 ```
+
+`git config core.hooksPath .githooks` はクローン後に1回だけ必要です。
+これによりpush前にsecretlintが秘密情報をスキャンします（pre-pushフック）。
+secretlintが見つからない場合はpush自体を中止します（fail-closed）。
+フックはpushを実行する側の環境で動くため、開発をコンテナーで行う場合でも、
+pushする側（ホストやWSL）にNode.js（`.nvmrc` のバージョン）が必要です。
+検出値は既定でマスクされます。`--no-maskSecrets` や、検出時でも終了コード0になる
+`--output` は使わないでください。誤検知の場合はルール全体を無効化せず、
+`.secretlintignore` や `allows` に理由付きで個別に許可してください。
 
 `npm install` ではなく `npm ci` を使うことで、ロックファイルどおりの
 バージョンだけが入ります。依存パッケージのインストールスクリプトは
@@ -44,8 +55,21 @@ npm run dev
 - `npm run preview` — ビルド結果のプレビュー（127.0.0.1:4173 のみ）
 - `npm test` — テスト実行（Vitest）。開発中は `npm run test:watch`
 - `npm run test:coverage` — カバレッジ付きテスト実行（閾値は当面50%）
+- `npm run secretlint` — 秘密情報スキャン（pre-pushとCIでも実行）
+- `npm run test:e2e` — E2Eテスト（Playwright、本番ビルドをプレビュー配信して検証）
 
 テストは Testing Library + user-event でユーザー操作に近い形で書き、`src/test/setup.ts` で jest-dom マッチャーと自動クリーンアップを有効化しています。
+
+E2Eテストは `e2e/` に Playwright で書きます（Chromiumのみ）。対象は本番ビルドのプレビュー配信（127.0.0.1:4173）で、APIはテスト内で `page.route()` によりスタブします。`ignore-scripts` のためブラウザは自動ダウンロードされません。初回のみ次を実行してください。
+
+```bash
+npm run test:e2e:install   # Chromium のダウンロード
+npm run test:e2e
+```
+
+アクセシビリティは `e2e/accessibility.spec.ts` で axe（`@axe-core/playwright`）により WCAG 2.2 AA タグで検査し、serious／critical の違反で失敗します（minor／moderate は棚卸し対象として出力のみ）。画面を追加したら検査対象パスにも追加してください。
+
+開発コンテナー内ではブラウザのOSライブラリが不足する場合があります。その場合はホスト側で実行するか、コンテナーに必要なライブラリを追加してください。CIでは `e2e` ジョブが `--with-deps` 付きでインストールし、失敗時にレポートとトレースをアーティファクトへ保存します。
 
 ## ディレクトリ構成
 
@@ -196,6 +220,7 @@ HSTSは本番のHTTPS配信でのみ付与してください。`VITE_` プレフ
 - Dependabot が npm・Docker（開発コンテナー）・GitHub Actions を毎週確認します。通常更新には7日（Dockerは3日）のクールダウンがあり、セキュリティ更新は遅延しません
 - CI（`.github/workflows/ci.yml`）で `npm audit --audit-level=high`、Lint、テスト、ビルドを実行し、PRでは依存関係レビューを行います。週次実行で、変更がなくても新規脆弱性を検出します
 - CodeQL（`.github/workflows/codeql.yml`）で静的解析を行います
+- Security Scan（`.github/workflows/security-scan.yml`）で、OSV-Scanner による依存パッケージの第二診断と、Trivy による開発コンテナーイメージの脆弱性スキャンを週次実行し、結果を Security タブへ SARIF で上げます。通知と月次棚卸しの手順は [SECURITY.md](SECURITY.md) の「脆弱性診断の定期確認」を参照してください
 - GitHub Actions はコミットSHAで固定し、トークン権限は最小化しています。キャッシュは使っていません
 
 ### リポジトリ設定（手動確認）

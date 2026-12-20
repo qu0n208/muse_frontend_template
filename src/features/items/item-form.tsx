@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 
 import { FormField } from '@/components/form-field'
-import { useToast } from '@/components/toast'
+import { useToast } from '@/components/toast-context'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 

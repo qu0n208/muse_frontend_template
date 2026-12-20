@@ -40,3 +40,6 @@ credentials.json
 # Tooling output
 coverage
 .vite
+test-results/
+playwright-report/
+playwright/.cache/
