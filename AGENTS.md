@@ -21,6 +21,7 @@ AIエージェント・人間共通の作業指針、ガードレール、完了
 | テスト | `npm test`（Vitest） |
 | カバレッジ付きテスト | `npm run test:coverage` |
 | 秘密情報スキャン | `npm run secretlint` |
+| E2Eテスト | `npm run test:e2e`（Playwright。初回は `npm run test:e2e:install`） |
 | 開発サーバー | `npm run dev` |
 
 Formatter（Prettier）の設定ファイルはあるが、現時点で強制実行する
