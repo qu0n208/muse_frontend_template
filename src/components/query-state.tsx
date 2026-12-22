@@ -1,5 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 
@@ -18,13 +19,14 @@ type QueryStateProps<T> = {
 export function QueryState<T>({
   query,
   isEmpty,
-  emptyMessage = 'No data yet.',
+  emptyMessage,
   children,
 }: QueryStateProps<T>) {
+  const { t } = useTranslation()
   if (query.isPending) {
     return (
       <p role="status" className="text-muted-foreground">
-        Loading…
+        {t('common.loading')}
       </p>
     )
   }
@@ -34,20 +36,20 @@ export function QueryState<T>({
         {(() => {
           const status = (query.error as { status?: number } | null)?.status
           const message =
-            status === 404 ? 'Not found.' :
-            status === 401 ? 'Sign-in required.' :
-            status === 403 ? 'You do not have access to this data.' :
-            'Failed to load data.'
+            status === 404 ? t('queryState.notFound') :
+            status === 401 ? t('queryState.signInRequired') :
+            status === 403 ? t('queryState.forbidden') :
+            t('queryState.loadFailed')
           return <p className="text-destructive">{message}</p>
         })()}
         <Button type="button" variant="outline" onClick={() => query.refetch()}>
-          Retry
+          {t('common.retry')}
         </Button>
       </div>
     )
   }
   if (isEmpty?.(query.data)) {
-    return <p className="text-muted-foreground">{emptyMessage}</p>
+    return <p className="text-muted-foreground">{emptyMessage ?? t('queryState.emptyDefault')}</p>
   }
   return <>{children(query.data)}</>
 }

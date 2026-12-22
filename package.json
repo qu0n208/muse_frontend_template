@@ -17,6 +17,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "secretlint": "secretlint \"**/*\"",
+    "check:i18n": "node scripts/check-i18n.mjs",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install chromium"
   },
@@ -27,10 +28,12 @@
     "@tanstack/react-query": "^5.108.7",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "i18next": "^27.2.12",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
+    "react-i18next": "^18.0.3",
     "react-router": "^8.5.4",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"

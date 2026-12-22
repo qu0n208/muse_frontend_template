@@ -21,17 +21,17 @@ describe('ItemForm', () => {
   it('shows a validation error when title is empty', async () => {
     const user = userEvent.setup()
     render(<ItemForm />, { wrapper })
-    await user.click(screen.getByRole('button', { name: 'Save' }))
-    expect(await screen.findByText('Title is required.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: '保存' }))
+    expect(await screen.findByText('タイトルは必須です。')).toBeInTheDocument()
   })
 
   it('submits valid input and calls onCreated', async () => {
     const user = userEvent.setup()
     const onCreated = vi.fn()
     render(<ItemForm onCreated={onCreated} />, { wrapper })
-    await user.type(screen.getByLabelText('Title'), 'New item')
-    await user.type(screen.getByLabelText('Description'), 'Details')
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.type(screen.getByLabelText('タイトル'), 'New item')
+    await user.type(screen.getByLabelText('説明'), 'Details')
+    await user.click(screen.getByRole('button', { name: '保存' }))
     await vi.waitFor(() => expect(onCreated).toHaveBeenCalledOnce())
   })
 })

@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { createBrowserRouter, type RouteObject } from 'react-router'
 
 import { Layout } from '@/components/layout'
+import { LoadingFallback } from '@/components/loading-fallback'
 import { RequireAuth } from '@/features/auth/auth'
 import {
   AboutPage,
@@ -14,24 +15,31 @@ import {
 } from '@/pages/lazy-pages'
 
 function withSuspense(element: React.ReactNode) {
-  return <Suspense fallback={<p role="status" className="text-muted-foreground">Loading…</p>}>{element}</Suspense>
+  return <Suspense fallback={<LoadingFallback />}>{element}</Suspense>
+}
+
+// One route tree, mounted twice: unprefixed for the default locale
+// (ja) and under /en for English. Layout derives the locale from the
+// pathname, so both mounts share every page component.
+function pageRoutes(): RouteObject[] {
+  return [
+    { index: true, element: withSuspense(<HomePage />) },
+    { path: 'about', element: withSuspense(<AboutPage />) },
+    { path: 'items', element: withSuspense(<ItemListPage />) },
+    { path: 'login', element: withSuspense(<LoginPage />) },
+    {
+      element: <RequireAuth />,
+      children: [{ path: 'items/new', element: withSuspense(<ItemNewPage />) }],
+    },
+    { path: 'items/:id', element: withSuspense(<ItemDetailPage />) },
+    { path: '*', element: withSuspense(<NotFoundPage />) },
+  ]
 }
 
 export const routes: RouteObject[] = [
   {
     element: <Layout />,
-    children: [
-      { index: true, element: withSuspense(<HomePage />) },
-      { path: 'about', element: withSuspense(<AboutPage />) },
-      { path: 'items', element: withSuspense(<ItemListPage />) },
-      { path: 'login', element: withSuspense(<LoginPage />) },
-      {
-        element: <RequireAuth />,
-        children: [{ path: 'items/new', element: withSuspense(<ItemNewPage />) }],
-      },
-      { path: 'items/:id', element: withSuspense(<ItemDetailPage />) },
-      { path: '*', element: withSuspense(<NotFoundPage />) },
-    ],
+    children: [...pageRoutes(), { path: 'en', children: pageRoutes() }],
   },
 ]
 

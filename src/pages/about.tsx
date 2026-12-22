@@ -1,11 +1,18 @@
+import { Trans, useTranslation } from 'react-i18next'
+
 function AboutPage() {
+  const { t } = useTranslation()
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-3xl font-semibold tracking-tight">About</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">{t('about.title')}</h1>
       <p className="max-w-prose text-muted-foreground">
-        This page is a sample route. Add a page by creating a component under{' '}
-        <code className="font-mono text-sm">src/pages/</code> and registering
-        it in <code className="font-mono text-sm">src/router.tsx</code>.
+        <Trans
+          i18nKey="about.body"
+          components={{
+            pages: <code className="font-mono text-sm" />,
+            router: <code className="font-mono text-sm" />,
+          }}
+        />
       </p>
     </div>
   )

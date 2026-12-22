@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 
 import { FormField } from '@/components/form-field'
 import { useToast } from '@/components/toast-context'
@@ -15,6 +16,7 @@ type ItemFormProps = {
 
 /** Sample form: React Hook Form + Zod validation + mutation submit state. */
 export function ItemForm({ onCreated }: ItemFormProps) {
+  const { t } = useTranslation()
   const createItem = useCreateItem()
   const { toast } = useToast()
   const {
@@ -36,13 +38,13 @@ export function ItemForm({ onCreated }: ItemFormProps) {
       return
     }
     reset()
-    toast('Item saved.')
+    toast(t('itemForm.saved'))
     onCreated?.()
   })
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      <FormField id="title" label="Title" error={errors.title?.message}>
+      <FormField id="title" label={t('itemForm.title')} error={errors.title?.message ? t(errors.title.message) : undefined}>
         <Input
           id="title"
           aria-invalid={Boolean(errors.title)}
@@ -52,8 +54,8 @@ export function ItemForm({ onCreated }: ItemFormProps) {
       </FormField>
       <FormField
         id="description"
-        label="Description"
-        error={errors.description?.message}
+        label={t('itemForm.description')}
+        error={errors.description?.message ? t(errors.description.message) : undefined}
       >
         <Input
           id="description"
@@ -64,11 +66,11 @@ export function ItemForm({ onCreated }: ItemFormProps) {
       </FormField>
       {createItem.isError ? (
         <p role="alert" className="text-sm text-destructive">
-          Failed to save. Please try again.
+          {t('itemForm.saveFailed')}
         </p>
       ) : null}
       <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? 'Saving…' : 'Save'}
+        {isSubmitting ? t('itemForm.saving') : t('itemForm.save')}
       </Button>
     </form>
   )

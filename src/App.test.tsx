@@ -22,7 +22,7 @@ describe('App routing', () => {
     renderAt('/')
 
     expect(
-      await screen.findByRole('heading', { name: 'Get started' }, { timeout: 5000 }),
+      await screen.findByRole('heading', { name: 'はじめに' }, { timeout: 5000 }),
     ).toBeInTheDocument()
   })
 
@@ -30,10 +30,10 @@ describe('App routing', () => {
     const user = userEvent.setup()
     renderAt('/')
 
-    await user.click(await screen.findByRole('link', { name: 'About' }, { timeout: 5000 }))
+    await user.click(await screen.findByRole('link', { name: '概要' }, { timeout: 5000 }))
 
     expect(
-      await screen.findByRole('heading', { name: 'About' }, { timeout: 5000 }),
+      await screen.findByRole('heading', { name: '概要' }, { timeout: 5000 }),
     ).toBeInTheDocument()
   })
 
@@ -41,7 +41,7 @@ describe('App routing', () => {
     renderAt('/no-such-page')
 
     expect(
-      await screen.findByRole('heading', { name: 'Page not found' }, { timeout: 5000 }),
+      await screen.findByRole('heading', { name: 'ページが見つかりません' }, { timeout: 5000 }),
     ).toBeInTheDocument()
   })
 
@@ -63,9 +63,9 @@ describe('App routing', () => {
   it('redirects unauthenticated users from /items/new to login and back', async () => {
     const user = userEvent.setup()
     renderAt('/items/new')
-    expect(await screen.findByText('Mock sign-in for the template. Replace with the real provider.', {}, { timeout: 5000 })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Sign in' }))
-    expect(await screen.findByRole('heading', { name: 'New item' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText('テンプレート用のモックログインです。実際のプロバイダーに置き換えてください。', {}, { timeout: 5000 })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'ログイン' }))
+    expect(await screen.findByRole('heading', { name: '新規アイテム' }, { timeout: 5000 })).toBeInTheDocument()
   })
 
   it('increments the counter on the home page', async () => {
@@ -73,11 +73,49 @@ describe('App routing', () => {
     renderAt('/')
 
     await user.click(
-      await screen.findByRole('button', { name: 'Count is 0' }, { timeout: 5000 }),
+      await screen.findByRole('button', { name: 'カウント: 0' }, { timeout: 5000 }),
     )
 
     expect(
-      screen.getByRole('button', { name: 'Count is 1' }),
+      screen.getByRole('button', { name: 'カウント: 1' }),
     ).toBeInTheDocument()
+  })
+
+  it('renders English under the /en prefix and syncs html lang', async () => {
+    renderAt('/en')
+    expect(
+      await screen.findByRole('heading', { name: 'Get started' }, { timeout: 5000 }),
+    ).toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('en')
+    expect(document.documentElement.dir).toBe('ltr')
+  })
+
+  it('switches locale via the header switcher, preserving the page', async () => {
+    const user = userEvent.setup()
+    renderAt('/about')
+    await screen.findByRole('heading', { name: '概要' }, { timeout: 5000 })
+    await user.click(screen.getByRole('button', { name: 'English' }))
+    expect(
+      await screen.findByRole('heading', { name: 'About' }, { timeout: 5000 }),
+    ).toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('en')
+    await user.click(screen.getByRole('button', { name: '日本語' }))
+    expect(
+      await screen.findByRole('heading', { name: '概要' }, { timeout: 5000 }),
+    ).toBeInTheDocument()
+    expect(document.documentElement.lang).toBe('ja')
+  })
+
+  it('keeps the locale prefix on navigation links', async () => {
+    const user = userEvent.setup()
+    renderAt('/en/items')
+    await user.click(await screen.findByRole('link', { name: 'First item' }, { timeout: 5000 }))
+    expect(
+      await screen.findByRole('heading', { name: 'First item' }, { timeout: 5000 }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '← Back to items' })).toHaveAttribute(
+      'href',
+      '/en/items',
+    )
   })
 })

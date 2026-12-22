@@ -58,7 +58,7 @@ describe('useItems with MSW', () => {
     )
     render(<ItemList />, { wrapper })
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Failed to load data.',
+      'データの読み込みに失敗しました。',
     )
   })
 })
