@@ -45,7 +45,11 @@ function Layout() {
     document.documentElement.lang = locale
     document.documentElement.dir = i18next.dir(locale)
     storeLocale(locale)
-    void setLocale(locale)
+    // On catalog load failure keep showing the current language;
+    // switching again retries (the failed load is not cached).
+    setLocale(locale).catch((error: unknown) => {
+      console.error(`Failed to load the ${locale} catalog:`, error)
+    })
   }, [locale])
 
   const toggleDark = () => setDark((current) => !current)
