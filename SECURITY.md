@@ -92,6 +92,20 @@ GitHub Actions のピン留めを最新に保ち、README の本番用ヘッダ�
 - テンプレートから生成したプロジェクトでも、上記をそのまま
   適用してください。生成先でエージェント／IDE 設定を追加する
   場合は、フックや自動実行の有無を PR で明示してください。
+- 不審なエージェント／IDE 設定パス（`.claude/`、`.gemini/`、
+  `.cursor/`、`.continue/`、`.aider*`、`.github/` 配下の
+  ローダースクリプト、`.vscode/tasks.json` 等の自動実行設定、
+  既存 `pre-push` 以外の `.githooks/`）の存在は、
+  `scripts/check-agent-config.mjs` が検知し、CI 必須チェック
+  `build`（テスト経由）と `npm run check:agent-config` で
+  失敗します。正当な設定を追加する例外手順は、対象ファイルと
+  同じ PR で `scripts/agent-config-allowlist.json` に対象パスと
+  理由を追加し、PR 概要でフック・自動実行・外部送信の有無を
+  明示することです。許可リストの差分自体がレビュー対象に
+  なります。また、`AGENTS.md`、`.github/workflows/`、
+  `.devcontainer/` 等の正当に存在するファイルの変更は、
+  PR 差分への警告（`::warning`）でレビュー確認を促します
+  （ワークフロー反映後）。
 
 ## 脆弱性診断の定期確認
 
