@@ -17,9 +17,15 @@ export const itemListSchema = z.object({
 })
 export type ItemList = z.infer<typeof itemListSchema>
 
+// Validation messages are i18n catalog keys; the form translates
+// them at render time (see item-form.tsx), so the schema stays
+// locale-independent and can also validate API payloads.
 export const itemInputSchema = z.object({
-  title: z.string().min(1, 'Title is required.').max(100),
-  description: z.string().max(500),
+  title: z
+    .string()
+    .min(1, 'validation.titleRequired')
+    .max(100, 'validation.titleTooLong'),
+  description: z.string().max(500, 'validation.descriptionTooLong'),
 })
 
 export type ItemInput = z.infer<typeof itemInputSchema>

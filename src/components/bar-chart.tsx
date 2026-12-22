@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 export type BarChartDatum = { label: string; value: number }
 
 /**
@@ -8,6 +10,7 @@ export type BarChartDatum = { label: string; value: number }
  * (e.g. Recharts) when interactive or multi-series charts are needed.
  */
 export function BarChart({ title, data, unit = '' }: { title: string; data: BarChartDatum[]; unit?: string }) {
+  const { t } = useTranslation()
   const max = Math.max(1, ...data.map((d) => Math.max(0, d.value)))
   const width = 560
   const rowHeight = 36
@@ -33,7 +36,7 @@ export function BarChart({ title, data, unit = '' }: { title: string; data: BarC
       </svg>
       <table className="sr-only">
         <caption>{title}</caption>
-        <thead><tr><th scope="col">Label</th><th scope="col">Value</th></tr></thead>
+        <thead><tr><th scope="col">{t('chart.label')}</th><th scope="col">{t('chart.value')}</th></tr></thead>
         <tbody>
           {data.map((d, i) => (
             <tr key={`${d.label}-${i}`}><th scope="row">{d.label}</th><td>{d.value}{unit}</td></tr>

@@ -21,6 +21,8 @@ AIエージェント・人間共通の作業指針、ガードレール、完了
 | テスト | `npm test`（Vitest） |
 | カバレッジ付きテスト | `npm run test:coverage` |
 | 秘密情報スキャン | `npm run secretlint` |
+| i18nカタログ欠落チェック | `npm run check:i18n` |
+| エージェント／IDE設定パス検査 | `npm run check:agent-config` |
 | E2Eテスト | `npm run test:e2e`（Playwright。初回は `npm run test:e2e:install`） |
 | 開発サーバー | `npm run dev` |
 
@@ -95,7 +97,7 @@ Formatter（Prettier）の設定ファイルはあるが、現時点で強制実
 
 - ブランチフローは `main ← develop ← feature/xxx`
   （詳細は [CONTRIBUTING.md](CONTRIBUTING.md)）。必須チェックは
-  `build` / `analyze` / `dependency-review`。
+  `build` / `analyze` / `dependency-review` / `e2e`。
 - `develop` → `main` のマージは、リリースPRの内容を提示し、
   メンテナーの明示的な指示があるまで行わない。承認プロンプトも
   先行して出さない。

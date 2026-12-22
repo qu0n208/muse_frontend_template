@@ -16,7 +16,7 @@ describe('ToastProvider', () => {
     render(<ToastProvider><Trigger /></ToastProvider>)
     await user.click(screen.getByRole('button', { name: 'Notify' }))
     expect(await screen.findByText('Saved.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Dismiss' }))
+    await user.click(screen.getByRole('button', { name: '閉じる' }))
     expect(screen.queryByText('Saved.')).not.toBeInTheDocument()
   })
 })
