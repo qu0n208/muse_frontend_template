@@ -33,12 +33,12 @@ test.beforeEach(async ({ page }) => {
 
 test('home page renders', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Get started' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'はじめに' })).toBeVisible()
 })
 
 test('item list links to the detail page', async ({ page }) => {
   await page.goto('/items')
-  await expect(page.getByRole('heading', { name: 'Items' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'アイテム' })).toBeVisible()
   await page.getByRole('link', { name: 'First item' }).click()
   await expect(page).toHaveURL(/\/items\/item-1$/)
   await expect(page.getByText('Description of the first item')).toBeVisible()
@@ -47,5 +47,15 @@ test('item list links to the detail page', async ({ page }) => {
 test('protected page redirects to login when signed out', async ({ page }) => {
   await page.goto('/items/new')
   await expect(page).toHaveURL(/\/login$/)
-  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'ログイン' })).toBeVisible()
+})
+
+test('english locale renders under /en and switches back to ja', async ({ page }) => {
+  await page.goto('/en')
+  await expect(page.getByRole('heading', { name: 'Get started' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await page.getByRole('button', { name: '日本語' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('heading', { name: 'はじめに' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
 })

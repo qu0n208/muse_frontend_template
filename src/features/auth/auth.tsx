@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 
 import { AuthContext, useAuth, type AuthState, type User } from '@/features/auth/auth-context'
+import { localeFromPathname, localizedPath } from '@/i18n/locale'
 
 /**
  * Mock authentication pattern. The real mechanism (OIDC, session cookie,
@@ -34,7 +35,8 @@ export function RequireAuth() {
   const { user } = useAuth()
   const location = useLocation()
   if (!user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+    const loginPath = localizedPath('/login', localeFromPathname(location.pathname))
+    return <Navigate to={loginPath} replace state={{ from: location.pathname + location.search }} />
   }
   return <Outlet />
 }

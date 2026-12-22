@@ -56,6 +56,7 @@ pushする側（ホストやWSL）にNode.js（`.nvmrc` のバージョン）が
 - `npm test` — テスト実行（Vitest）。開発中は `npm run test:watch`
 - `npm run test:coverage` — カバレッジ付きテスト実行（閾値は当面50%）
 - `npm run secretlint` — 秘密情報スキャン（pre-pushとCIでも実行）
+- `npm run check:i18n` — ロケールカタログのキー欠落チェック（CIではテストでも検証）
 - `npm run test:e2e` — E2Eテスト（Playwright、本番ビルドをプレビュー配信して検証）
 
 テストは Testing Library + user-event でユーザー操作に近い形で書き、`src/test/setup.ts` で jest-dom マッチャーと自動クリーンアップを有効化しています。
@@ -79,6 +80,7 @@ src/
   features/    機能単位のスキーマ・APIフック・認証等
   pages/       画面単位のコンポーネント
   hooks/       カスタムフック
+  i18n/        国際化（ロケール判定・カタログ locales/<locale>/common.json）
   lib/         ユーティリティ・APIクライアント等
   mocks/       MSWモック（テスト用）
   assets/      画像等の静的アセット
@@ -97,7 +99,7 @@ React Router を使います。ルート定義は `src/router.tsx`、共通レ�
 2. `src/router.tsx` に `lazy()` で読み込むルートを追加する（ルート単位でコード分割されます）
 3. 必要なら `src/components/layout.tsx` のナビゲーションに追加する
 
-未知のパスは `src/pages/not-found.tsx`（404）を表示します。
+未知のパスは `src/pages/not-found.tsx`（404）を表示します。ルートツリーは既定ロケール（ja、プレフィックスなし）と `/en` 配下の両方にマウントされます（「国際化（i18n）」参照）。内部リンクは `localizedPath()` で現在のロケールプレフィックスを保持してください。
 
 ## データ取得
 
@@ -151,12 +153,26 @@ React Router を使います。ルート定義は `src/router.tsx`、共通レ�
 - **ErrorBoundary**: `src/components/error-boundary.tsx`。描画時例外のフォールバック表示。エラートラッキング導入時はここで送信します
 - **環境変数**: `src/lib/env.ts` で Zod 検証します。`.env.example` を `.env.local` にコピーして使います。`VITE_` 変数は公開されるため秘密情報を入れないでください
 - **トースト**: `src/components/toast.tsx` の `useToast().toast(message)` で通知します。高度な挙動が必要になったらライブラリ（sonner等）へ置き換えます
-- **フォーマット**: 日付・数値は `src/lib/format.ts`（Intl、ja-JP）に集約します
+- **フォーマット**: 日付・数値・通貨・相対時刻は `src/lib/format.ts` に集約します。ロケール引数（既定 `ja`、ja→ja-JP / en→en-US）を取り、Intlフォーマッタはロケールごとにキャッシュします
 - **テーブル**: 基本部品は `src/components/ui/table.tsx`。ソート・選択等のロジックはアプリ側で追加します
 
-## 言語方針
+## 国際化（i18n）
 
-UI文言は英語（`index.html` の `lang="en"`）、ドキュメントは日本語、日付・数値フォーマットは `src/lib/format.ts` で ja-JP に集約しています。実アプリでは利用者に合わせて `lang`・文言・ロケールを揃えてください。
+react-i18next / i18next で日本語（既定）と英語に対応しています。ドキュメントは日本語です。
+
+- **URLロケール**: jaはプレフィックスなし（`/items`）、enは `/en` プレフィックス（`/en/items`）。URLがロケールの正本で、ヘッダーの言語切替は同じページのままプレフィックスを切り替えます。保存された言語設定（localStorage）はルート `/` でのみリダイレクトに使われ、ディープリンクのロケールは書き換えません
+- **カタログ**: UI文言は `src/i18n/locales/{ja,en}/common.json` に集約し、コンポーネントでは `useTranslation()` の `t()` で参照します。カタログはロケールごとに動的importで遅延読み込みされるため、初期バンドルには表示中のロケール分だけが含まれます。Zodの検証メッセージはカタログキーを保持し、フォーム側で翻訳します
+- **html lang/dir**: `index.html` の初期値は `lang="ja"` で、表示中ロケールに合わせて `<html lang>` と `dir` を同期します（現行ロケールはいずれもLTR。RTL言語の追加時はレイアウトの実証が別途必要です）
+- **欠落チェック**: `npm run check:i18n`（`scripts/check-i18n.mjs`）がカタログ間のキー差分で失敗します。同じ検証を `src/i18n/catalogs.test.ts` でも行うため、既存CIのテストジョブでも欠落が検出されます。複数形サフィックス（`_one` / `_other` 等）は言語ごとに必要な形が違うため正規化して比較します
+- **対象範囲**: 翻訳対象はUI文言のみです。ユーザーデータ（アイテムのタイトル等）やAPIレスポンスの文言は翻訳しません。翻訳サービス連携も含みません
+- **SEO/SSR**: hreflang・SSR・プリレンダリングは現時点では対象外で、必要になった時点で別途検討します
+
+ロケールを追加する手順は次のとおりです。
+
+1. `src/i18n/locales/<locale>/common.json` を既存カタログと同じキーで作成する
+2. `src/i18n/locale.ts` の `Locale` 型・`SUPPORTED_LOCALES`・プレフィックス判定（`localeFromPathname` / `stripLocalePrefix`）にロケールを追加する
+3. `src/i18n/i18n.ts` のカタログローダーと `supportedLngs`、`src/components/layout.tsx` の言語名ラベル、`src/lib/format.ts` のIntlロケール・既定通貨、`scripts/check-i18n.mjs` の対象ロケールに追加する
+4. `src/router.tsx` に `/<locale>` 配下のルートツリーを追加し、`npm run check:i18n` とテストでキー欠落がないことを確認する
 
 ## サンプルの削除
 
