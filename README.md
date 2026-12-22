@@ -247,7 +247,7 @@ HSTSは本番のHTTPS配信でのみ付与してください。`VITE_` プレフ
 
 - Settings → Code security: Dependabot alerts / security updates、Secret scanning と Push protection、Private vulnerability reporting
 - Settings → Actions → General: Workflow permissions は Read and write permissions にする（read-only にすると、CodeQL の `security-events: write` と依存関係レビューの `pull-requests: write` が許可されず、ワークフローが起動失敗します。各ワークフロー側で `permissions` を明示して最小権限に絞っています）
-- Settings → Rules → Rulesets: `main` と `develop` にブランチ保護（PR必須、CI・CodeQLのステータスチェック必須、force push禁止、削除禁止）
+- Settings → Rules → Rulesets: `main` と `develop` にブランチ保護（PR必須、必須ステータスチェック `build` / `analyze` / `dependency-review` / `e2e`、force push禁止、削除禁止）
 
 ## ブランチ運用
 
