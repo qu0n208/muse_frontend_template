@@ -18,6 +18,7 @@
     "test:coverage": "vitest run --coverage",
     "secretlint": "secretlint \"**/*\"",
     "check:i18n": "node scripts/check-i18n.mjs",
+    "check:agent-config": "node scripts/check-agent-config.mjs",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install chromium"
   },
