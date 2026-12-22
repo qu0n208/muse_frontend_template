@@ -97,7 +97,7 @@ Formatter（Prettier）の設定ファイルはあるが、現時点で強制実
 
 - ブランチフローは `main ← develop ← feature/xxx`
   （詳細は [CONTRIBUTING.md](CONTRIBUTING.md)）。必須チェックは
-  `build` / `analyze` / `dependency-review`。
+  `build` / `analyze` / `dependency-review` / `e2e`。
 - `develop` → `main` のマージは、リリースPRの内容を提示し、
   メンテナーの明示的な指示があるまで行わない。承認プロンプトも
   先行して出さない。

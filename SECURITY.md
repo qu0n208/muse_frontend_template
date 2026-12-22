@@ -58,6 +58,8 @@ API キー等の秘密情報がこのリポジトリに混入しているのを�
   二段構えで実行し、スキャナ不在・異常時も止める fail-closed 運用。
   検出値はマスクされ、報告に出しません。
 - CodeQL と依存関係レビュー（dependency-review）を PR の必須チェック化。
+- E2E（Playwrightスモーク＋axeアクセシビリティ検査、`e2e` ジョブ）を
+  PR の必須チェック化し、失敗時はマージを止めます。
 - Dependabot による npm・Docker・GitHub Actions の更新確認。
 - OSV-Scanner（OSV データベース）と Trivy（開発コンテナーイメージ）に
   よる週次脆弱性スキャン（下記「脆弱性診断の定期確認」）。

@@ -117,7 +117,7 @@ main ← develop ← feature/xxx
    `package-lock.json` の `version` を `X.Y.Z` に更新して `develop` へPRを出す
 3. `develop` → `main` のリリースPRを出す（タイトル例: `release: vX.Y.Z`）。
    本文には含まれる主な変更と、対応するマイルストーンへのリンクを書く
-4. 必須チェック（`build` / `analyze` / `dependency-review`）が通ったら、
+4. 必須チェック（`build` / `analyze` / `dependency-review` / `e2e`）が通ったら、
    マージコミットでマージする（squashしない。`develop` との履歴を保つため）
 5. `main` のマージコミットにタグ `vX.Y.Z` を付け、GitHub Releaseを作成する
    - Release notesは自動生成を使い、カテゴリ分けは `.github/release.yml` の
