@@ -1,7 +1,9 @@
-import i18next from 'i18next'
+import i18next, { type i18n as I18nInstance } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
 import { DEFAULT_LOCALE, type Locale } from './locale'
+
+type CatalogLoader = () => Promise<{ default: Record<string, unknown> }>
 
 /**
  * Catalogs are loaded lazily per locale via dynamic import, so the
@@ -9,32 +11,71 @@ import { DEFAULT_LOCALE, type Locale } from './locale'
  * (plus i18next itself). Adding a locale means adding one loader
  * entry here and a matching catalog directory; see README.
  */
-const catalogLoaders: Record<Locale, () => Promise<{ default: Record<string, unknown> }>> = {
+const catalogLoaders: Record<Locale, CatalogLoader> = {
   ja: () => import('./locales/ja/common.json'),
   en: () => import('./locales/en/common.json'),
 }
 
-const loading = new Map<Locale, Promise<void>>()
+/**
+ * Locale switching with two guards:
+ * - Only the latest setLocale request may change the language, so a
+ *   slow catalog load cannot overwrite a newer switch and desync the
+ *   display language from the URL locale. Applies are serialized so
+ *   an in-flight changeLanguage cannot finish after a newer one.
+ * - A failed catalog load is evicted from the cache, so switching
+ *   again retries instead of reusing the rejected promise forever
+ *   (e.g. a chunk 404 right after a deploy).
+ */
+export function createLocaleSwitcher(
+  instance: Pick<
+    I18nInstance,
+    'hasResourceBundle' | 'addResourceBundle' | 'changeLanguage' | 'language'
+  >,
+  loaders: Record<Locale, CatalogLoader>,
+) {
+  const loading = new Map<Locale, Promise<void>>()
+  let latestRequest = 0
+  let applyQueue: Promise<void> = Promise.resolve()
 
-export function ensureLocaleLoaded(locale: Locale): Promise<void> {
-  if (i18next.hasResourceBundle(locale, 'common')) return Promise.resolve()
-  let pending = loading.get(locale)
-  if (!pending) {
-    pending = catalogLoaders[locale]().then((catalog) => {
-      i18next.addResourceBundle(locale, 'common', catalog.default, true, true)
+  function ensureLocaleLoaded(locale: Locale): Promise<void> {
+    if (instance.hasResourceBundle(locale, 'common')) return Promise.resolve()
+    let pending = loading.get(locale)
+    if (!pending) {
+      pending = loaders[locale]().then((catalog) => {
+        instance.addResourceBundle(locale, 'common', catalog.default, true, true)
+      })
+      loading.set(locale, pending)
+      pending.catch(() => {
+        if (loading.get(locale) === pending) loading.delete(locale)
+      })
+    }
+    return pending
+  }
+
+  /** Load the locale's catalog (if needed) and make it active. */
+  function setLocale(locale: Locale): Promise<void> {
+    const request = ++latestRequest
+    const loaded = ensureLocaleLoaded(locale)
+    const applied = applyQueue.then(async () => {
+      await loaded
+      if (request !== latestRequest) return
+      if (instance.language !== locale) {
+        await instance.changeLanguage(locale)
+      }
     })
-    loading.set(locale, pending)
+    // A failed switch must not block later ones; the caller still
+    // sees the rejection through `applied`.
+    applyQueue = applied.catch(() => {})
+    return applied
   }
-  return pending
+
+  return { ensureLocaleLoaded, setLocale }
 }
 
-/** Load the locale's catalog (if needed) and make it active. */
-export async function setLocale(locale: Locale): Promise<void> {
-  await ensureLocaleLoaded(locale)
-  if (i18next.language !== locale) {
-    await i18next.changeLanguage(locale)
-  }
-}
+const switcher = createLocaleSwitcher(i18next, catalogLoaders)
+
+export const ensureLocaleLoaded = switcher.ensureLocaleLoaded
+export const setLocale = switcher.setLocale
 
 let initialized: Promise<void> | null = null
 
@@ -60,6 +101,10 @@ export function initI18n(locale: Locale = DEFAULT_LOCALE): Promise<void> {
   } else {
     initialized = initialized.then(() => setLocale(locale))
   }
+  // Do not cache a failed initialization; a later call may retry.
+  initialized.catch(() => {
+    initialized = null
+  })
   return initialized
 }
 
