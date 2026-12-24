@@ -5,6 +5,8 @@ React + TypeScript + Vite の基礎的なフロントエンドアプリケーシ
 ## テンプレートとしての使い方
 
 このリポジトリは Template repository として、実アプリの基点に使います。
+生成から初期整備までの詳細な手順は
+[docs/template-usage.md](docs/template-usage.md) を参照してください。
 
 1. GitHubで **Use this template → Create a new repository** を選び、**Include all branches** にチェックして作成します（`main` と `develop` の両方を引き継ぐため）
 2. コピー後に置き換えるもの: リポジトリ名・`package.json` の `name`、READMEのタイトルと説明、LICENSEの著作権者、`.github/CODEOWNERS`、Issueフォームの例示
