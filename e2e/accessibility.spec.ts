@@ -153,7 +153,6 @@ for (const { path, ready } of targets) {
   })
 }
 
-
 // Meta tests for the reporting helper itself: non-blocking findings
 // must be reported without failing, blocking ones must fail.
 test('minor/moderate violations are reported without failing', async ({ page }, testInfo) => {
