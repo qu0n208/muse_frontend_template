@@ -1,0 +1,139 @@
+# テンプレートからリポジトリを作成する手順
+
+このテンプレートから新しいリポジトリを生成し、初期整備を終えるまでの手順です。
+テンプレート生成ではファイルはコピーされますが、リポジトリ設定（ルールセット、
+Actions権限、セキュリティ設定など）は引き継がれません。生成後に本手順で
+再適用してください。
+
+## 1. リポジトリを生成する
+
+1. GitHubで **Use this template → Create a new repository** を選びます
+2. リポジトリ名と公開範囲（Public / Private）を決めます
+   - Privateの場合、プランによってはルールセットによる必須チェックの強制や
+     Secret scanning / CodeQL が使えないことがあります。必須チェックに
+     含まれる `dependency-review` も、Privateではプランによっては
+     利用できず、必須チェックが永久に成功しない構成になり得ます。
+     利用できない場合は、必須チェックから外すかどうかを判断してください。
+     必須チェックを強制したい場合は、公開範囲とプランを先に確認してください
+3. **Include all branches** にチェックして作成します
+   （`main` と `develop` の両方を引き継ぐため）
+
+## 2. リポジトリ設定を再適用する
+
+生成直後に、以下を設定します。設定が揃う前にPRを作成すると、必須チェックが
+失敗したり、強制されないままマージできてしまったりします。
+
+### ブランチとルールセット
+
+- Settings → General → Default branch を `develop` にします
+- Settings → Rules → Rulesets で、`main` と `develop` の両方に
+  ルールセットを作成します
+  - Require a pull request before merging（承認数は運用に合わせて設定）
+  - Require status checks to pass: `build` / `analyze` /
+    `dependency-review` / `e2e`
+  - Block force pushes
+  - Restrict deletions
+- Settings → General → Pull Requests で
+  **Automatically delete head branches** を有効化します
+
+### Actions権限
+
+- Settings → Actions → General → Actions permissions は
+  **Allow actions created by GitHub** にします
+  （このテンプレートのワークフローはGitHub作成のアクションのみで構成しています）
+- Workflow permissions は **Read and write permissions** にします
+  （各ワークフローが `permissions:` でトークンを最小権限に絞ります）
+- **Allow GitHub Actions to create and approve pull requests** は
+  オフのままにします
+
+### セキュリティ設定
+
+Settings → Advanced Security で、以下を有効化します。
+
+- **Dependency graph**
+- **Dependabot alerts**
+- **Dependabot security updates**
+- **Secret scanning**
+- **Push protection**
+
+> **注意:** Dependency graph が有効化されていないと、
+> `dependency-review` チェックが `Forbidden` で失敗します。
+> コードや依存関係の問題ではなく設定の問題です。失敗した場合はまず
+> Dependency graph の有効状態を確認し、有効化後にジョブを Re-run
+> してください。
+
+CodeQLはリポジトリ内のワークフロー（`.github/workflows/codeql.yml`）で
+実行されるため、Advanced Security側で新規にセットアップしないでください
+（Default setupとAdvanced setupが競合します）。
+
+Dependabotのバージョン更新は `.github/dependabot.yml` で設定済みです。
+生成直後に更新PRが作成されることがありますが、初期整備PRとは分けて
+扱ってください。
+
+### 定期・警告ワークフローの想定状態
+
+- 週次 Security Scan（`.github/workflows/security-scan.yml`）は定期実行
+  されます。既知の検出が残っている間は、設計どおり失敗し得ます。
+  生成時点の検出件数と内容を生成先側にベースラインとして記録し、
+  以後の失敗がベースラインと一致する場合は想定内、件数の増加や
+  新規の検出がある場合は新規の問題として扱ってください。
+  検出を見えなくする例外で失敗を消すのではなく、ベースラインとの
+  差分で新規を捉える運用にしてください
+- エージェント／IDE設定の警告ワークフロー
+  （`.github/workflows/agent-config-warning.yml`）は警告のみで、
+  必須チェックではありません。警告が出た場合は、対象パスが意図した
+  ものかを確認してください
+
+## 3. 生成後の初期整備
+
+featureブランチで以下を置き換え、`develop` 向けPRで反映します。
+
+- `README.md`: タイトルと説明を新しいプロジェクト用に書き換え、
+  テンプレートとしての使い方・伝播方針の節を削除します。
+  コピー元バージョンを記録します（例: `based on muse_frontend_template vX.Y.Z`）
+- `package.json`: `name` を新しいプロジェクト名に、`version` を
+  初期バージョン（例: `0.1.0`）に変更します。あわせて
+  `package-lock.json` も同期します（`npm install --package-lock-only`
+  等で、ロックファイル冒頭の `name` / `version` も合わせます）
+- `docs/template-usage.md`: 本手順書は生成先では削除します。
+  残す場合は、その判断と理由を記録します
+- `AGENTS.md` / `CONTRIBUTING.md` / `SECURITY.md`: リリース手順や
+  必須チェックなどテンプレート固有の記述を、生成先の運用に合わせて
+  確認します
+- `.github/CODEOWNERS`: 所有者を新しいプロジェクトの体制に合わせます
+- `LICENSE`: ライセンスと著作権者が新しいプロジェクトに合っているか
+  確認します
+- Issueフォームの例示など、テンプレート固有の記述が残っていないか
+  確認します
+- 秘密情報・接続先・固有情報はリポジトリに入れず、環境変数等で
+  扱います
+
+ローカルにクローンしたら、pre-pushの秘密情報スキャンを有効化します。
+
+```bash
+git config core.hooksPath .githooks
+```
+
+## 4. 確認チェックリスト
+
+- [ ] `main` / `develop` の両ブランチがあり、デフォルトブランチが `develop`
+- [ ] ルールセットが両ブランチに適用され、必須チェック4件
+      （`build` / `analyze` / `dependency-review` / `e2e`）が設定されている
+- [ ] Actions権限が「GitHub作成のみ」、Workflow permissions が
+      Read and write、PR作成・承認許可がオフ
+- [ ] Dependency graph / Dependabot alerts / Dependabot security updates /
+      Secret scanning / Push protection が有効
+- [ ] headブランチ自動削除が有効
+- [ ] 初期整備PRで必須チェックがすべて成功する
+      （`dependency-review` が `Forbidden` の場合は Dependency graph を確認）
+- [ ] README・`package.json`・CODEOWNERS・LICENSEが新しいプロジェクト用に
+      なっており、`based on` の記録がある
+- [ ] `package-lock.json` が `package.json` と同期している
+- [ ] `docs/template-usage.md` を削除した（残す場合は判断と理由を記録）
+- [ ] `AGENTS.md` / `CONTRIBUTING.md` / `SECURITY.md` のテンプレート
+      固有記述を生成先の運用に合わせて確認した
+- [ ] 週次 Security Scan の生成時点の検出をベースラインとして記録し、
+      警告ワークフローが警告のみであることを確認した
+- [ ] Privateの場合は `dependency-review` の利用可否を確認し、
+      使えない場合は必須チェックから外すかどうかを判断した
+- [ ] ローカルでdevcontainerが起動し、開発サーバーが動く
