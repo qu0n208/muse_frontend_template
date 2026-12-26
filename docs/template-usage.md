@@ -10,8 +10,11 @@ Actions権限、セキュリティ設定など）は引き継がれません。�
 1. GitHubで **Use this template → Create a new repository** を選びます
 2. リポジトリ名と公開範囲（Public / Private）を決めます
    - Privateの場合、プランによってはルールセットによる必須チェックの強制や
-     Secret scanning / CodeQL が使えないことがあります。必須チェックを
-     強制したい場合は、公開範囲とプランを先に確認してください
+     Secret scanning / CodeQL が使えないことがあります。必須チェックに
+     含まれる `dependency-review` も、Privateではプランによっては
+     利用できず、必須チェックが永久に成功しない構成になり得ます。
+     利用できない場合は、必須チェックから外すかどうかを判断してください。
+     必須チェックを強制したい場合は、公開範囲とプランを先に確認してください
 3. **Include all branches** にチェックして作成します
    （`main` と `develop` の両方を引き継ぐため）
 
@@ -67,6 +70,20 @@ Dependabotのバージョン更新は `.github/dependabot.yml` で設定済み�
 生成直後に更新PRが作成されることがありますが、初期整備PRとは分けて
 扱ってください。
 
+### 定期・警告ワークフローの想定状態
+
+- 週次 Security Scan（`.github/workflows/security-scan.yml`）は定期実行
+  されます。既知の検出が残っている間は、設計どおり失敗し得ます。
+  生成時点の検出件数と内容を生成先側にベースラインとして記録し、
+  以後の失敗がベースラインと一致する場合は想定内、件数の増加や
+  新規の検出がある場合は新規の問題として扱ってください。
+  検出を見えなくする例外で失敗を消すのではなく、ベースラインとの
+  差分で新規を捉える運用にしてください
+- エージェント／IDE設定の警告ワークフロー
+  （`.github/workflows/agent-config-warning.yml`）は警告のみで、
+  必須チェックではありません。警告が出た場合は、対象パスが意図した
+  ものかを確認してください
+
 ## 3. 生成後の初期整備
 
 featureブランチで以下を置き換え、`develop` 向けPRで反映します。
@@ -75,7 +92,14 @@ featureブランチで以下を置き換え、`develop` 向けPRで反映しま�
   テンプレートとしての使い方・伝播方針の節を削除します。
   コピー元バージョンを記録します（例: `based on muse_frontend_template vX.Y.Z`）
 - `package.json`: `name` を新しいプロジェクト名に、`version` を
-  初期バージョン（例: `0.1.0`）に変更します
+  初期バージョン（例: `0.1.0`）に変更します。あわせて
+  `package-lock.json` も同期します（`npm install --package-lock-only`
+  等で、ロックファイル冒頭の `name` / `version` も合わせます）
+- `docs/template-usage.md`: 本手順書は生成先では削除します。
+  残す場合は、その判断と理由を記録します
+- `AGENTS.md` / `CONTRIBUTING.md` / `SECURITY.md`: リリース手順や
+  必須チェックなどテンプレート固有の記述を、生成先の運用に合わせて
+  確認します
 - `.github/CODEOWNERS`: 所有者を新しいプロジェクトの体制に合わせます
 - `LICENSE`: ライセンスと著作権者が新しいプロジェクトに合っているか
   確認します
@@ -104,4 +128,12 @@ git config core.hooksPath .githooks
       （`dependency-review` が `Forbidden` の場合は Dependency graph を確認）
 - [ ] README・`package.json`・CODEOWNERS・LICENSEが新しいプロジェクト用に
       なっており、`based on` の記録がある
+- [ ] `package-lock.json` が `package.json` と同期している
+- [ ] `docs/template-usage.md` を削除した（残す場合は判断と理由を記録）
+- [ ] `AGENTS.md` / `CONTRIBUTING.md` / `SECURITY.md` のテンプレート
+      固有記述を生成先の運用に合わせて確認した
+- [ ] 週次 Security Scan の生成時点の検出をベースラインとして記録し、
+      警告ワークフローが警告のみであることを確認した
+- [ ] Privateの場合は `dependency-review` の利用可否を確認し、
+      使えない場合は必須チェックから外すかどうかを判断した
 - [ ] ローカルでdevcontainerが起動し、開発サーバーが動く
