@@ -164,7 +164,9 @@ describe('agent config guard', () => {
 
   // The PR-diff warning workflow duplicates the pattern list in
   // shell; assert it covers every guarded path plus the warning-only
-  // targets so the two lists cannot drift apart (Issue #96).
+  // targets so the two lists cannot drift apart (Issue #96). The
+  // workflow lowercases each changed path before matching, like the
+  // existence guard, so case variants warn too (Issue #110).
   it('warning workflow patterns cover the guard and warning-only targets', () => {
     const workflow = readFileSync(
       join(process.cwd(), '.github/workflows/agent-config-warning.yml'),
@@ -178,9 +180,17 @@ describe('agent config guard', () => {
     const patterns = new Set(
       (caseLine ?? '').replace(/\)$/, '').split('|'),
     )
+    // Matching must be case-insensitive: the workflow lowercases the
+    // changed path into lower_file and matches patterns against it,
+    // while warnings keep showing the original path.
+    expect(workflow).toContain(
+      'lower_file="$(printf \'%s\' "$file" | tr \'[:upper:]\' \'[:lower:]\')"',
+    )
+    expect(workflow).toContain('case "$lower_file" in')
     const expected = [
-      // Warning-only targets that legitimately exist.
-      'AGENTS.md',
+      // Warning-only targets that legitimately exist. Patterns are
+      // lowercase because matching runs on the lowercased path.
+      'agents.md',
       '.github/workflows/*',
       '.devcontainer/*',
       'scripts/agent-config-allowlist.json',
@@ -201,10 +211,10 @@ describe('agent config guard', () => {
       '.aider*',
       '*/.aider*',
       // Guarded instruction / MCP files, root and nested.
-      'CLAUDE.md',
-      '*/CLAUDE.md',
-      'GEMINI.md',
-      '*/GEMINI.md',
+      'claude.md',
+      '*/claude.md',
+      'gemini.md',
+      '*/gemini.md',
       '.cursorrules',
       '*/.cursorrules',
       '.mcp.json',
@@ -223,6 +233,31 @@ describe('agent config guard', () => {
     ]
     for (const pattern of expected) {
       expect(patterns.has(pattern), `missing warning pattern: ${pattern}`).toBe(true)
+    }
+    // Case variants of guarded paths must match after lowercasing,
+    // and existing warning targets must keep matching. Shell glob
+    // `*` also matches `/`, which the regex conversion preserves.
+    const globToRegExp = (pattern: string): RegExp =>
+      new RegExp(
+        `^${pattern
+          .split('*')
+          .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+          .join('.*')}$`,
+      )
+    const matchers = [...patterns].map(globToRegExp)
+    for (const path of [
+      '.Claude/settings.json',
+      'Claude.MD',
+      'sub/.MCP.JSON',
+      '.VSCODE/tasks.json',
+      '.github/setup.JS',
+      'AGENTS.md',
+      '.github/workflows/ci.yml',
+    ]) {
+      expect(
+        matchers.some((matcher) => matcher.test(path.toLowerCase())),
+        `no warning pattern matches: ${path}`,
+      ).toBe(true)
     }
     // Workflow-command property values must be escaped.
     expect(workflow).toContain('%25')

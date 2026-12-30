@@ -8,11 +8,12 @@ React + TypeScript + Vite の基礎的なフロントエンドアプリケーシ
 生成から初期整備までの詳細な手順は
 [docs/template-usage.md](docs/template-usage.md) を参照してください。
 
-1. GitHubで **Use this template → Create a new repository** を選び、**Include all branches** にチェックして作成します（`main` と `develop` の両方を引き継ぐため）
-2. コピー後に置き換えるもの: リポジトリ名・`package.json` の `name`、READMEのタイトルと説明、LICENSEの著作権者、`.github/CODEOWNERS`、Issueフォームの例示
-3. コピー元バージョンを実アプリのREADMEに記録します（例: `based on muse_frontend_template v0.3.0`）
-4. 実アプリ側でも、ブランチ保護ルールセット（CIのsecretlintチェックを含む必須チェック）、Actions権限、Dependabot、Dependency graph等のリポジトリ設定を同じ内容で適用します（設定はコピーされません）
-5. ローカルで `git config core.hooksPath .githooks` を1回実行し、pre-pushの秘密情報スキャンを有効化します
+1. GitHubで **Use this template → Create a new repository** を選び、**Include all branches にはチェックせず**に作成します（デフォルトブランチの `develop` のみが生成されます。チェックすると生成されたブランチ同士が無関係な履歴になり、`develop` から `main` へのプルリクエストを作成できません）
+2. 生成直後に、`develop` 先端から `main` ブランチを作成します。作成直後は両ブランチが同一コミットを指すため、ツリーが一致し、compareでahead／behindがともに0であることを確認してください。この時点では差分がないためPRは作成できません。`develop` に最初の差分が入った後に、`develop` → `main` のPRが作成可能であることを確認してください
+3. コピー後に置き換えるもの: リポジトリ名・`package.json` の `name`、READMEのタイトルと説明、LICENSEの著作権者、`.github/CODEOWNERS`、Issueフォームの例示、devcontainerの `name` / `workspaceFolder` / `workspaceMount` とDockerfileの `WORKDIR`、`index.html` のtitle、レイアウトの表示名
+4. コピー元バージョンを実アプリのREADMEに記録します（例: `based on muse_frontend_template v0.3.0`）
+5. 実アプリ側でも、ブランチ保護ルールセット（CIのsecretlintチェックを含む必須チェック）、Actions権限、Dependabot、Dependency graph等のリポジトリ設定とラベルを同じ内容で適用します（設定とラベルはコピーされません）
+6. ローカルで `git config core.hooksPath .githooks` を1回実行し、pre-pushの秘密情報スキャンを有効化します
 
 ### テンプレート更新の伝播方針
 
@@ -59,6 +60,7 @@ pushする側（ホストやWSL）にNode.js（`.nvmrc` のバージョン）が
 - `npm run test:coverage` — カバレッジ付きテスト実行（閾値は当面50%）
 - `npm run secretlint` — 秘密情報スキャン（pre-pushとCIでも実行）
 - `npm run check:i18n` — ロケールカタログのキー欠落チェック（CIではテストでも検証）
+- `npm run check:operational-docs` — PRテンプレート、手順書構成、環境境界表、通常更新点検、固定ポート割当てのチェック（CIではテストでも検証）
 - `npm run test:e2e` — E2Eテスト（Playwright、本番ビルドをプレビュー配信して検証）
 
 テストは Testing Library + user-event でユーザー操作に近い形で書き、`src/test/setup.ts` で jest-dom マッチャーと自動クリーンアップを有効化しています。
