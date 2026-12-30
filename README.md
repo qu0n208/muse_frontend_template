@@ -60,6 +60,7 @@ pushする側（ホストやWSL）にNode.js（`.nvmrc` のバージョン）が
 - `npm run test:coverage` — カバレッジ付きテスト実行（閾値は当面50%）
 - `npm run secretlint` — 秘密情報スキャン（pre-pushとCIでも実行）
 - `npm run check:i18n` — ロケールカタログのキー欠落チェック（CIではテストでも検証）
+- `npm run check:operational-docs` — PRテンプレート、手順書構成、環境境界表、通常更新点検、固定ポート割当てのチェック（CIではテストでも検証）
 - `npm run test:e2e` — E2Eテスト（Playwright、本番ビルドをプレビュー配信して検証）
 
 テストは Testing Library + user-event でユーザー操作に近い形で書き、`src/test/setup.ts` で jest-dom マッチャーと自動クリーンアップを有効化しています。
