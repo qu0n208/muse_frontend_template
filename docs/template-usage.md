@@ -5,6 +5,11 @@
 Actions権限、セキュリティ設定など）は引き継がれません。生成後に本手順で
 再適用してください。
 
+本手順は、文書だけで生成から初期整備まで完了できることを実証して
+初めて確認完了とします。実証が済んでいない場合は未実証として扱い、
+実施時に手順と実態が食い違った箇所を本書へ反映してください。
+チェック項目は、その時点で実際に判定できる時点に置いています。
+
 ## 1. リポジトリを生成する
 
 1. GitHubで **Use this template → Create a new repository** を選びます
@@ -129,8 +134,10 @@ git config core.hooksPath .githooks
 
 ### ローカル実行の前提
 
-- devcontainerの起動にはDockerエンジンが必要です。WSL内にインストールした
-  Dockerでも、Docker DesktopのWSL2統合でも構いません
+- devcontainerの起動には、Composeとdevcontainerを実行できる
+  Dockerエンジンが必要です。WSL内にインストールしたDockerでも、
+  Docker DesktopのWSL2統合でも構いません。特定製品を前提にせず、
+  製品を選ぶ場合はライセンスと商用利用条件を確認してください
   （Docker Desktopのインストールは必須ではありません）
 - VS CodeとDev Containers拡張が必要です。クローンはWSL側のホーム配下など、
   コンテナーへマウントする場所に置いてください
@@ -145,8 +152,11 @@ git config core.hooksPath .githooks
 ## 4. 確認チェックリスト
 
 - [ ] `main` / `develop` の両ブランチがあり、デフォルトブランチが `develop`
-- [ ] 生成直後の `main` と `develop` のツリーが一致し、
-      `develop` → `main` のプルリクエストが作成可能である
+- [ ] 生成直後の `main` と `develop` が同一コミットを指し、ツリーが一致して、
+      compareでahead／behindがともに0である
+      （差分がないため、この時点ではプルリクエストを作成できない）
+- [ ] `develop` に最初の差分が入った後、`develop` → `main` の
+      プルリクエストが作成可能である
 - [ ] ルールセットが両ブランチに適用され、必須チェック4件
       （`build` / `analyze` / `dependency-review` / `e2e`）が設定されている
 - [ ] Actions権限が「GitHub作成のみ」、Workflow permissions が

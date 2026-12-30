@@ -9,7 +9,7 @@ React + TypeScript + Vite の基礎的なフロントエンドアプリケーシ
 [docs/template-usage.md](docs/template-usage.md) を参照してください。
 
 1. GitHubで **Use this template → Create a new repository** を選び、**Include all branches にはチェックせず**に作成します（デフォルトブランチの `develop` のみが生成されます。チェックすると生成されたブランチ同士が無関係な履歴になり、`develop` から `main` へのプルリクエストを作成できません）
-2. 生成直後に、`develop` 先端から `main` ブランチを作成します。これで `main` と `develop` が共通祖先を持ち、通常のリリースPR（`develop` → `main`）を作成できます。作成後に両ブランチのツリーが一致することと、`develop` → `main` のPRが作成可能であることを確認してください
+2. 生成直後に、`develop` 先端から `main` ブランチを作成します。作成直後は両ブランチが同一コミットを指すため、ツリーが一致し、compareでahead／behindがともに0であることを確認してください。この時点では差分がないためPRは作成できません。`develop` に最初の差分が入った後に、`develop` → `main` のPRが作成可能であることを確認してください
 3. コピー後に置き換えるもの: リポジトリ名・`package.json` の `name`、READMEのタイトルと説明、LICENSEの著作権者、`.github/CODEOWNERS`、Issueフォームの例示、devcontainerの `name` / `workspaceFolder` / `workspaceMount` とDockerfileの `WORKDIR`、`index.html` のtitle、レイアウトの表示名
 4. コピー元バージョンを実アプリのREADMEに記録します（例: `based on muse_frontend_template v0.3.0`）
 5. 実アプリ側でも、ブランチ保護ルールセット（CIのsecretlintチェックを含む必須チェック）、Actions権限、Dependabot、Dependency graph等のリポジトリ設定を同じ内容で適用します（設定はコピーされません）
