@@ -94,6 +94,26 @@ Dependabotのバージョン更新は `.github/dependabot.yml` で設定済み�
 生成直後に更新PRが作成されることがありますが、初期整備PRとは分けて
 扱ってください。
 
+### ラベル
+
+ラベルはテンプレート生成では引き継がれません。Issueフォーム、CONTRIBUTINGの
+ラベル軸、Release notesのカテゴリ（`.github/release.yml`）が前提とする
+次のラベルを、Issues → Labels → New label で手作業により作成します。
+色は軸ごとに揃えます。説明は空欄で構いません。
+
+| 軸 | ラベル | 色 |
+|---|---|---|
+| 種別 | `type: bug` / `type: enhancement` / `type: chore` / `type: docs` / `type: security` | `7927c7` |
+| 優先度 | `priority: P0` / `priority: P1` / `priority: P2` | `82f641` |
+| 状態 | `status: needs-triage` / `status: ready` / `status: blocked` / `status: needs-decision` | `d93f0b` |
+| 領域 | `area: app` / `area: devcontainer` / `area: ci` / `area: deps` / `area: docs` | `93f4d9` |
+| 起源 | `source: review` | `ba81e4` |
+
+`dependencies` ラベル（色 `0366d6`）はRelease notesのカテゴリとDependabotが
+使います。生成先に既にあればそのまま使い、なければ作成します。
+ラベル名は大文字小文字を含めて上表どおりにしてください。Issueフォームの
+自動付与とRelease notesのカテゴリ分けは、名前の完全一致で判定されます。
+
 ### 定期・警告ワークフローの想定状態
 
 - 週次 Security Scan（`.github/workflows/security-scan.yml`）は定期実行
@@ -188,6 +208,8 @@ git config core.hooksPath .githooks
 - [ ] Dependency graph / Dependabot alerts / Dependabot security updates /
       Secret scanning / Push protection が有効
 - [ ] headブランチ自動削除が有効
+- [ ] ラベル（種別・優先度・状態・領域・起源と `dependencies`）を作成済みで、
+      Issueフォームから起票すると種別と `status: needs-triage` が付く
 - [ ] 初期整備PRで必須チェックがすべて成功する
       （`dependency-review` が `Forbidden` の場合は Dependency graph を確認）
 - [ ] README・`package.json`・CODEOWNERS・LICENSEが新しいプロジェクト用に
