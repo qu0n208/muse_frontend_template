@@ -94,6 +94,26 @@ Dependabotのバージョン更新は `.github/dependabot.yml` で設定済み�
 生成直後に更新PRが作成されることがありますが、初期整備PRとは分けて
 扱ってください。
 
+### ラベル
+
+ラベルはテンプレート生成では引き継がれません。Issueフォーム、CONTRIBUTINGの
+ラベル軸、Release notesのカテゴリ（`.github/release.yml`）が前提とする
+次のラベルを、Issues → Labels → New label で手作業により作成します。
+色は軸ごとに揃えます。説明は空欄で構いません。
+
+| 軸 | ラベル | 色 |
+|---|---|---|
+| 種別 | `type: bug` / `type: enhancement` / `type: chore` / `type: docs` / `type: security` | `7927c7` |
+| 優先度 | `priority: P0` / `priority: P1` / `priority: P2` | `82f641` |
+| 状態 | `status: needs-triage` / `status: ready` / `status: blocked` / `status: needs-decision` | `d93f0b` |
+| 領域 | `area: app` / `area: devcontainer` / `area: ci` / `area: deps` / `area: docs` | `93f4d9` |
+| 起源 | `source: review` | `ba81e4` |
+
+`dependencies` ラベル（色 `0366d6`）はRelease notesのカテゴリとDependabotが
+使います。生成先に既にあればそのまま使い、なければ作成します。
+ラベル名は大文字小文字を含めて上表どおりにしてください。Issueフォームの
+自動付与とRelease notesのカテゴリ分けは、名前の完全一致で判定されます。
+
 ### 定期・警告ワークフローの想定状態
 
 - 週次 Security Scan（`.github/workflows/security-scan.yml`）は定期実行
@@ -120,7 +140,12 @@ featureブランチで以下を置き換え、`develop` 向けPRで反映しま�
   `package-lock.json` も同期します（`npm install --package-lock-only`
   等で、ロックファイル冒頭の `name` / `version` も合わせます）
 - `docs/template-usage.md`: 本手順書は生成先では削除します。
-  残す場合は、その判断と理由を記録します
+  削除する場合は、同じPRで運用文書チェック
+  （`scripts/check-operational-docs.mjs` と
+  `src/security/operational-docs.test.ts`）の対象からも外します。
+  本手順書に置かれた環境境界表もあわせてチェック対象外になります
+  （生成先で境界表を維持する場合は、生成先の文書へ移したうえで
+  チェック対象に残します）。残す場合は、その判断と理由を記録します
 - `AGENTS.md` / `CONTRIBUTING.md` / `SECURITY.md`: リリース手順や
   必須チェックなどテンプレート固有の記述を、生成先の運用に合わせて
   確認します
@@ -188,12 +213,15 @@ git config core.hooksPath .githooks
 - [ ] Dependency graph / Dependabot alerts / Dependabot security updates /
       Secret scanning / Push protection が有効
 - [ ] headブランチ自動削除が有効
+- [ ] ラベル（種別・優先度・状態・領域・起源と `dependencies`）を作成済みで、
+      Issueフォームから起票すると種別と `status: needs-triage` が付く
 - [ ] 初期整備PRで必須チェックがすべて成功する
       （`dependency-review` が `Forbidden` の場合は Dependency graph を確認）
 - [ ] README・`package.json`・CODEOWNERS・LICENSEが新しいプロジェクト用に
       なっており、`based on` の記録がある
 - [ ] `package-lock.json` が `package.json` と同期している
-- [ ] `docs/template-usage.md` を削除した（残す場合は判断と理由を記録）
+- [ ] `docs/template-usage.md` を削除し、同じPRで運用文書チェックの対象からも
+      外した（環境境界表も対象外。残す場合は判断と理由を記録）
 - [ ] `AGENTS.md` / `CONTRIBUTING.md` / `SECURITY.md` のテンプレート
       固有記述を生成先の運用に合わせて確認した
 - [ ] 週次 Security Scan の生成時点の検出をベースラインとして記録し、
