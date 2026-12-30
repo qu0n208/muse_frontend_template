@@ -140,7 +140,12 @@ featureブランチで以下を置き換え、`develop` 向けPRで反映しま�
   `package-lock.json` も同期します（`npm install --package-lock-only`
   等で、ロックファイル冒頭の `name` / `version` も合わせます）
 - `docs/template-usage.md`: 本手順書は生成先では削除します。
-  残す場合は、その判断と理由を記録します
+  削除する場合は、同じPRで運用文書チェック
+  （`scripts/check-operational-docs.mjs` と
+  `src/security/operational-docs.test.ts`）の対象からも外します。
+  本手順書に置かれた環境境界表もあわせてチェック対象外になります
+  （生成先で境界表を維持する場合は、生成先の文書へ移したうえで
+  チェック対象に残します）。残す場合は、その判断と理由を記録します
 - `AGENTS.md` / `CONTRIBUTING.md` / `SECURITY.md`: リリース手順や
   必須チェックなどテンプレート固有の記述を、生成先の運用に合わせて
   確認します
@@ -215,7 +220,8 @@ git config core.hooksPath .githooks
 - [ ] README・`package.json`・CODEOWNERS・LICENSEが新しいプロジェクト用に
       なっており、`based on` の記録がある
 - [ ] `package-lock.json` が `package.json` と同期している
-- [ ] `docs/template-usage.md` を削除した（残す場合は判断と理由を記録）
+- [ ] `docs/template-usage.md` を削除し、同じPRで運用文書チェックの対象からも
+      外した（環境境界表も対象外。残す場合は判断と理由を記録）
 - [ ] `AGENTS.md` / `CONTRIBUTING.md` / `SECURITY.md` のテンプレート
       固有記述を生成先の運用に合わせて確認した
 - [ ] 週次 Security Scan の生成時点の検出をベースラインとして記録し、
