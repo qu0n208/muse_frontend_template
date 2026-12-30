@@ -15,8 +15,15 @@ Actions権限、セキュリティ設定など）は引き継がれません。�
      利用できず、必須チェックが永久に成功しない構成になり得ます。
      利用できない場合は、必須チェックから外すかどうかを判断してください。
      必須チェックを強制したい場合は、公開範囲とプランを先に確認してください
-3. **Include all branches** にチェックして作成します
-   （`main` と `develop` の両方を引き継ぐため）
+3. **Include all branches にはチェックせず**に作成します
+   （デフォルトブランチの `develop` のみが生成されます）
+4. 生成直後に、`develop` 先端から `main` ブランチを作成します
+
+> **注意:** Include all branches にチェックすると、生成されたブランチ同士は
+> 無関係な履歴になり、ブランチ間でプルリクエストを作成したりマージしたり
+> できません。`main` は生成後に `develop` 先端から作成することで、
+> 両ブランチが共通祖先を持ち、通常のリリースPR（`develop` → `main`）を
+> 作成できる形になります。
 
 ## 2. リポジトリ設定を再適用する
 
@@ -105,6 +112,12 @@ featureブランチで以下を置き換え、`develop` 向けPRで反映しま�
   確認します
 - Issueフォームの例示など、テンプレート固有の記述が残っていないか
   確認します
+- `.devcontainer/devcontainer.json` の `name` / `workspaceFolder` /
+  `workspaceMount` と `.devcontainer/Dockerfile` の `WORKDIR` に残る
+  テンプレート名を、新しいプロジェクト名に置き換えます
+  （VS Codeのウィンドウがどのプロジェクトか判別できるようにするため）
+- `index.html` の `<title>` と `src/components/layout.tsx` の表示名を
+  新しいプロジェクト名に置き換えます
 - 秘密情報・接続先・固有情報はリポジトリに入れず、環境変数等で
   扱います
 
@@ -114,9 +127,26 @@ featureブランチで以下を置き換え、`develop` 向けPRで反映しま�
 git config core.hooksPath .githooks
 ```
 
+### ローカル実行の前提
+
+- devcontainerの起動にはDockerエンジンが必要です。WSL内にインストールした
+  Dockerでも、Docker DesktopのWSL2統合でも構いません
+  （Docker Desktopのインストールは必須ではありません）
+- VS CodeとDev Containers拡張が必要です。クローンはWSL側のホーム配下など、
+  コンテナーへマウントする場所に置いてください
+- pre-pushフックはpushを実行する側で動くため、pushする側（ホストやWSL）に
+  Node.js（`.nvmrc` のバージョン）が必要です。SSH鍵はdevcontainerへ
+  マウントしないため、commit / pushはWSL側のターミナルから行います
+- devcontainerは開発サーバーのポート5173を転送します。生成先でCompose等の
+  別サーバーを追加する場合は、ホスト側の公開ポートを5173と分けてください
+  （同じ番号を使うとVS Codeの転送と競合し、サーバーが起動していても
+  ブラウザから開けない状態になります）
+
 ## 4. 確認チェックリスト
 
 - [ ] `main` / `develop` の両ブランチがあり、デフォルトブランチが `develop`
+- [ ] 生成直後の `main` と `develop` のツリーが一致し、
+      `develop` → `main` のプルリクエストが作成可能である
 - [ ] ルールセットが両ブランチに適用され、必須チェック4件
       （`build` / `analyze` / `dependency-review` / `e2e`）が設定されている
 - [ ] Actions権限が「GitHub作成のみ」、Workflow permissions が
@@ -136,4 +166,8 @@ git config core.hooksPath .githooks
       警告ワークフローが警告のみであることを確認した
 - [ ] Privateの場合は `dependency-review` の利用可否を確認し、
       使えない場合は必須チェックから外すかどうかを判断した
-- [ ] ローカルでdevcontainerが起動し、開発サーバーが動く
+- [ ] devcontainerの `name` / `workspaceFolder` / `workspaceMount`、
+      Dockerfileの `WORKDIR`、`index.html` のtitle、レイアウト表示名が
+      新しいプロジェクト名になっている
+- [ ] ローカルでdevcontainerが起動し、開発サーバーが動き、
+      ブラウザで実際に画面が表示できる
